@@ -7,6 +7,7 @@ import er.GeneratorUtils.data
 import er.proto.BattleFrontierSet
 import er.proto.BattleFrontierSet.DoublesSets.DOUBLES_ONLY
 import er.proto.SpeciesEnum
+import er.proto.Type
 import java.io.OutputStreamWriter
 
 object BattleFrontierMonGenerator : Generator {
@@ -26,6 +27,7 @@ object BattleFrontierMonGenerator : Generator {
     }
   }
 
+  // A set without a Hidden Power type gets Normal, as trainers do (TYPE_NONE would be 255 in C)
   fun writeSet(id: SpeciesEnum, set: BattleFrontierSet, writer: OutputStreamWriter) {
     val evs =
       listOfNotNull(
@@ -49,7 +51,7 @@ object BattleFrontierMonGenerator : Generator {
         |$IND$IND.species = $id,
         |$IND$IND.moves = {${set.moveList.joinToString()}},
         |$IND$IND.item = ${set.item},
-        |$IND$IND.hpType = ${set.hpType},
+        |$IND$IND.hpType = ${set.hpType.takeIf { set.hasHpType() && it != Type.TYPE_NONE } ?: Type.TYPE_NORMAL},
         |$IND$IND.evSpread = ${evs.joinToString(" | ")},
         |$IND$IND.nature = ${set.nature},
         |$IND$IND.abilityNum = $abilityNumber,

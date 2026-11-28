@@ -115,12 +115,14 @@ BattleFrontier_BattleFactoryLobby_EventScript_SinglesAttendant:: @ 82585CB
 	lock
 	faceplayer
 	setvar VAR_FRONTIER_FACILITY, FRONTIER_FACILITY_FACTORY
+	call BattleFrontier_EventScript_CheckFacilityOpen
 	setvar VAR_FRONTIER_BATTLE_MODE, FRONTIER_MODE_SINGLES
 	goto BattleFrontier_BattleFactoryLobby_EventScript_Attendant
 	end
 
 BattleFrontier_BattleFactoryLobby_EventScript_DoublesAttendant:: @ 82585DD
 	setvar VAR_FRONTIER_FACILITY, FRONTIER_FACILITY_FACTORY
+	call BattleFrontier_EventScript_CheckFacilityOpen
 	setvar VAR_FRONTIER_BATTLE_MODE, FRONTIER_MODE_DOUBLES
 	goto BattleFrontier_BattleFactoryLobby_EventScript_Attendant
 	end

@@ -581,3 +581,4 @@ gSpecials::
 	def_special GetMysteryGiftSpecies
 	def_special IsPlayerPartyMonotypeType
 	def_special Bag_ChooseFossil
+	def_special IsFrontierFacilityOpen

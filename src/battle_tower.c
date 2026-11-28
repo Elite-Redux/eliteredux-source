@@ -78,8 +78,8 @@ static void FillPartnerParty(u16 trainerId);
 static void SetEReaderTrainerChecksum(struct BattleTowerEReaderTrainer* ereaderTrainer);
 static u8 SetTentPtrsGetLevel(void);
 
-#include "data/battle_frontier/battle_frontier_trainer_mons.h"
-#include "data/battle_frontier/battle_frontier_trainers.h"
+// the trainers, their pools and the trainers met at each point of a win streak (BattleFrontierConfig.textproto)
+#include "generated/data/battle_frontier/battle_frontier_trainers.h"
 #include "generated/data/battle_frontier/battle_frontier_mons.h"
 
 const u8 gTowerMaleFacilityClasses[30] = {
@@ -559,29 +559,8 @@ static const u8 sBattleTowerPartySizes2[] = {
     [FRONTIER_MODE_LINK_MULTIS] = FRONTIER_MULTI_PARTY_SIZE,
 };
 
-// Trainer ID ranges for possible frontier trainers to encounter on particular challenges
-// Trainers are scaled by difficulty, so higher trainer IDs have better teams
-static const u16 sFrontierTrainerIdRanges[][2] = {
-    {FRONTIER_TRAINER_BRADY, FRONTIER_TRAINER_JILL},     //   0 -  99
-    {FRONTIER_TRAINER_TREVIN, FRONTIER_TRAINER_CHLOE},   //  80 - 119
-    {FRONTIER_TRAINER_ERIK, FRONTIER_TRAINER_SOFIA},     // 100 - 139
-    {FRONTIER_TRAINER_NORTON, FRONTIER_TRAINER_JAZLYN},  // 120 - 159
-    {FRONTIER_TRAINER_BRADEN, FRONTIER_TRAINER_ALISON},  // 140 - 179
-    {FRONTIER_TRAINER_ZACHERY, FRONTIER_TRAINER_LAMAR},  // 160 - 199
-    {FRONTIER_TRAINER_HANK, FRONTIER_TRAINER_TESS},      // 180 - 219
-    {FRONTIER_TRAINER_JAXON, FRONTIER_TRAINER_GRETEL},   // 200 - 299
-};
-
-static const u16 sFrontierTrainerIdRangesHard[][2] = {
-    {FRONTIER_TRAINER_ERIK, FRONTIER_TRAINER_CHLOE},      // 100 - 119
-    {FRONTIER_TRAINER_NORTON, FRONTIER_TRAINER_SOFIA},    // 120 - 139
-    {FRONTIER_TRAINER_BRADEN, FRONTIER_TRAINER_JAZLYN},   // 140 - 159
-    {FRONTIER_TRAINER_ZACHERY, FRONTIER_TRAINER_ALISON},  // 160 - 179
-    {FRONTIER_TRAINER_HANK, FRONTIER_TRAINER_LAMAR},      // 180 - 199
-    {FRONTIER_TRAINER_JAXON, FRONTIER_TRAINER_TESS},      // 200 - 219
-    {FRONTIER_TRAINER_LEON, FRONTIER_TRAINER_RAUL},       // 220 - 239
-    {FRONTIER_TRAINER_JAXON, FRONTIER_TRAINER_GRETEL},    // 200 - 299
-};
+// The trainers met in each challenge of a win streak (sFrontierTrainerIdRanges, and
+// sFrontierTrainerIdRangesHard for the 7th battle) come with the trainers from BattleFrontierConfig.textproto.
 
 // Unknown, unused data
 static const u16 sUnused[] = {179, 141, 200, 183};
@@ -767,7 +746,7 @@ static void SetNextFacilityOpponent(void) {
 u16 GetRandomScaledFrontierTrainerId(u8 challengeNum, u8 battleNum) {
     u16 trainerId;
 
-    if (challengeNum <= 7) {
+    if (challengeNum < FRONTIER_TRAINER_STREAKS) {
         if (battleNum == 6) {
             // The last battle in each challenge has a jump in difficulty, pulls from a table with higher ranges
             trainerId = (sFrontierTrainerIdRangesHard[challengeNum][1] - sFrontierTrainerIdRangesHard[challengeNum][0]) + 1;
@@ -777,9 +756,9 @@ u16 GetRandomScaledFrontierTrainerId(u8 challengeNum, u8 battleNum) {
             trainerId = sFrontierTrainerIdRanges[challengeNum][0] + (Random() % trainerId);
         }
     } else {
-        // After challenge 7, trainer IDs always come from the last, hardest range, which is the same for both trainer ID tables
-        trainerId = (sFrontierTrainerIdRanges[7][1] - sFrontierTrainerIdRanges[7][0]) + 1;
-        trainerId = sFrontierTrainerIdRanges[7][0] + (Random() % trainerId);
+        // After the last streak, trainer IDs always come from its range of battles 1-6
+        trainerId = (sFrontierTrainerIdRanges[FRONTIER_TRAINER_STREAKS - 1][1] - sFrontierTrainerIdRanges[FRONTIER_TRAINER_STREAKS - 1][0]) + 1;
+        trainerId = sFrontierTrainerIdRanges[FRONTIER_TRAINER_STREAKS - 1][0] + (Random() % trainerId);
     }
 
     return trainerId;
@@ -789,7 +768,7 @@ u16 GetRandomScaledFrontierTrainerId(u8 challengeNum, u8 battleNum) {
 static void GetRandomScaledFrontierTrainerIdRange(u8 challengeNum, u8 battleNum, u16* trainerIdPtr, u8* rangePtr) {
     u16 trainerId, range;
 
-    if (challengeNum <= 7) {
+    if (challengeNum < FRONTIER_TRAINER_STREAKS) {
         if (battleNum == 6) {
             // The last battle in each challenge has a jump in difficulty, pulls from a table with higher ranges
             range = (sFrontierTrainerIdRangesHard[challengeNum][1] - sFrontierTrainerIdRangesHard[challengeNum][0]) + 1;
@@ -799,9 +778,9 @@ static void GetRandomScaledFrontierTrainerIdRange(u8 challengeNum, u8 battleNum,
             trainerId = sFrontierTrainerIdRanges[challengeNum][0];
         }
     } else {
-        // After challenge 7, trainer IDs always come from the last, hardest range, which is the same for both trainer ID tables
-        range = (sFrontierTrainerIdRanges[7][1] - sFrontierTrainerIdRanges[7][0]) + 1;
-        trainerId = sFrontierTrainerIdRanges[7][0];
+        // After the last streak, trainer IDs always come from its range of battles 1-6
+        range = (sFrontierTrainerIdRanges[FRONTIER_TRAINER_STREAKS - 1][1] - sFrontierTrainerIdRanges[FRONTIER_TRAINER_STREAKS - 1][0]) + 1;
+        trainerId = sFrontierTrainerIdRanges[FRONTIER_TRAINER_STREAKS - 1][0];
     }
 
     *trainerIdPtr = trainerId;
@@ -1187,6 +1166,9 @@ static void FillTentTrainerParty(u8 monsCount) {
     FillTentTrainerParty_(gTrainerBattleOpponent_A, 0, monsCount);
 }
 
+// Tries at picking a pool's sets before a trainer gives up on the pool and picks from every set.
+#define FRONTIER_POOL_MAX_TRIES 500
+
 // An empty pool picks from every set of the level's tier.
 static u16 GetRandomMonIdFromPool(const u16* monSet, u8 monSetCount, u8 level) {
     if (monSetCount == 0) return Random() % ((level == 50 || level == 20) ? FRONTIER_MONS_HIGH_TIER : FRONTIER_MONS_COUNT);
@@ -1203,6 +1185,7 @@ static void FillTrainerParty(u16 trainerId, u8 firstMonId, u8 monCount) {
     u8 bfMonCount;
     const u16* monSet = NULL;
     u32 otID = 0;
+    u16 tries = 0;
 
     if (trainerId < FRONTIER_TRAINERS_COUNT) {
         // Normal battle frontier trainer.
@@ -1240,7 +1223,11 @@ static void FillTrainerParty(u16 trainerId, u8 firstMonId, u8 monCount) {
     i = 0;
     otID = Random32();
     while (i != monCount) {
-        u16 monId = GetRandomMonIdFromPool(monSet, bfMonCount, level);
+        u16 monId;
+
+        // A pool that can't fill the team (too few species or items, or only Restricted sets at Lv50) gives way to every set
+        if (++tries > FRONTIER_POOL_MAX_TRIES) bfMonCount = 0;
+        monId = GetRandomMonIdFromPool(monSet, bfMonCount, level);
         if ((level == 50 || level == 20) && monId >= FRONTIER_MONS_HIGH_TIER) continue;
 
         // Ensure this pokemon species isn't a duplicate.
@@ -1335,7 +1322,11 @@ u16 GetRandomFrontierMonFromSet(u16 trainerId) {
         if (monId == 0xFFFF) break;
     }
 
+    u16 tries = 0;
+
     do {
+        // a pool of only Restricted sets gives way to every set at Lv50
+        if (++tries > FRONTIER_POOL_MAX_TRIES) numMons = 0;
         monId = GetRandomMonIdFromPool(monSet, numMons, level);
     } while ((level == 50 || level == 20) && monId >= FRONTIER_MONS_HIGH_TIER);
 

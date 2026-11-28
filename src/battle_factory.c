@@ -15,6 +15,8 @@
 #include "constants/layouts.h"
 #include "constants/trainers.h"
 #include "generated/constants/moves.h"
+// the pools the rentals come from in each challenge (BattleFrontierConfig.textproto)
+#include "generated/data/battle_frontier/battle_factory_rounds.h"
 
 // IWRAM bss
 static bool8 sPerformedRentalSwap;
@@ -39,6 +41,10 @@ static void GetOpponentMostCommonMonType(void);
 static void GetOpponentBattleStyle(void);
 static void RestorePlayerPartyHeldItems(void);
 static u16 GetFactoryMonId(u8 lvlMode, u8 challengeNum, bool8 useBetterRange);
+
+// picks from the current pool since the rentals or the opponent's team were started
+static u16 sFactoryPoolTries;
+#define FACTORY_POOL_MAX_TRIES 1000
 static u8 GetMoveBattleStyle(u16 move);
 
 // Number of moves needed on the team to be considered using a certain battle style
@@ -245,6 +251,7 @@ static void GenerateOpponentMons(void) {
     u32 winStreak = gSaveBlock2Ptr->frontier.factoryWinStreaks[battleMode][lvlMode];
     u32 challengeNum = winStreak / 7;
     gFacilityTrainers = gBattleFrontierTrainers;
+    sFactoryPoolTries = 0;
 
     do {
         trainerId = GetRandomScaledFrontierTrainerId(challengeNum, gSaveBlock2Ptr->frontier.curChallengeBattleNum);
@@ -436,6 +443,7 @@ static void GenerateInitialRentalMons(void) {
         firstMonId = 0;
     }
     rentalRank = GetNumPastRentalsRank(factoryBattleMode, factoryLvlMode);
+    sFactoryPoolTries = 0;
 
     currSpecies = SPECIES_NONE;
     i = 0;
@@ -644,26 +652,18 @@ void FillFactoryBrainParty(void) {
     }
 }
 
+// Picks from the challenge's pool (the experienced players' pool with useBetterRange). After many picks
+// that didn't fit (too few species, or only Restricted sets at Lv50) it picks from every set.
 static u16 GetFactoryMonId(u8 lvlMode, u8 challengeNum, bool8 useBetterRange) {
-    u16 numMons, monId;
+    const u16 *pool;
+    u16 numMons;
 
-    if (challengeNum < 7) {
-        if (useBetterRange) {
-            numMons = ARRAY_COUNT(gBattleFrontierMons);
-            monId = Random() % numMons;
-        } else {
-            numMons = ARRAY_COUNT(gBattleFrontierMons);
-            monId = Random() % numMons;
-        }
-    } else {
-        u16 challenge = challengeNum;
-        if (challenge != 7) challenge = 7;  // why bother assigning it above at all
+    if (challengeNum >= FACTORY_ROUNDS_COUNT) challengeNum = FACTORY_ROUNDS_COUNT - 1;
+    pool = useBetterRange ? sFactoryRounds[challengeNum].experiencedPool : sFactoryRounds[challengeNum].pool;
+    for (numMons = 0; pool[numMons] != 0xFFFF; numMons++);
+    if (numMons == 0 || ++sFactoryPoolTries > FACTORY_POOL_MAX_TRIES) return Random() % ARRAY_COUNT(gBattleFrontierMons);
 
-        numMons = ARRAY_COUNT(gBattleFrontierMons);
-        monId = Random() % numMons;
-    }
-
-    return monId;
+    return pool[Random() % numMons];
 }
 
 u8 GetNumPastRentalsRank(u8 battleMode, u8 lvlMode) {

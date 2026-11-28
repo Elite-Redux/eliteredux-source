@@ -1154,6 +1154,7 @@ Common_Text_ClydeAskResetTrainers::
 
 	.include "data/maps/AlteringCave_B1F/scripts.inc"
 	.include "data/scripts/dexnav.inc"
+	.include "data/scripts/frontier_facilities.inc"
 
 	.include "data/maps/MeteorFalls_HaxorusRoom/scripts.inc"
 

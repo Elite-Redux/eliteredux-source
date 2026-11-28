@@ -101,6 +101,10 @@ $(eval $(call GENERATE, include/generated/data/pokemon/adoption_center_mons.h, a
 
 $(eval $(call GENERATE, include/generated/data/battle_frontier/battle_frontier_mons.h, battlefrontiermons))
 $(eval $(call GENERATE, include/generated/data/battle_frontier/battle_frontier_defines.h, battlefrontierdefines))
+$(eval $(call GENERATE, include/generated/constants/battle_frontier_trainers.h, battlefrontiertrainerids))
+$(eval $(call GENERATE, include/generated/data/battle_frontier/battle_frontier_trainers.h, battlefrontiertrainers))
+$(eval $(call GENERATE, include/generated/data/battle_frontier/battle_frontier_brains.h, battlefrontierbrains))
+$(eval $(call GENERATE, include/generated/data/battle_frontier/battle_factory_rounds.h, battlefactoryrounds))
 
 $(eval $(call GENERATE, include/generated/data/pokemon_graphics/icons.h, icons))
 $(eval $(call GENERATE, include/generated/data/pokemon_graphics/pics.h, monpics))

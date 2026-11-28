@@ -72,6 +72,7 @@ poryscript-mac/
 .claude/
 knowledge/
 scripts/
+!/data/scripts/
 plans/
 command_config.json
 
