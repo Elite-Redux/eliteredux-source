@@ -12840,7 +12840,7 @@ constexpr Ability Impl<ABILITY_FOUL_ENERGY> = {
 };
 
 template <>
-constexpr Ability Impl<ABILITY_REAPERS_EMBARCE> = {
+constexpr Ability Impl<ABILITY_REAPERS_EMBRACE> = {
     .onOffensiveMultiplier =
         +[](ON_OFFENSIVE_MULTIPLIER) {
             Impl<ABILITY_FOUL_ENERGY>.onOffensiveMultiplier(DELEGATE_OFFENSIVE_MULTIPLIER);
