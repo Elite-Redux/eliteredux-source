@@ -13419,7 +13419,7 @@ constexpr Ability Impl<ABILITY_MISTY_SHIELD> = {
         return Impl<ABILITY_QUEENLY_MAJESTY>.onImmune(DELEGATE_IMMUNE);
     },
     .onDefensiveMultiplier = +[](ON_DEFENSIVE_MULTIPLIER) {
-        if (isTerrainActive(STATUS_FIELD_MISTY_TERRAIN)) RESISTANCE(.8);
+        if (IsTerrainActive(STATUS_FIELD_MISTY_TERRAIN)) RESISTANCE(.8);
     },
     .breakable = TRUE,
 };
@@ -13434,7 +13434,7 @@ constexpr Ability Impl<ABILITY_SNUGGIE> = {
 
 template <>
 constexpr Ability Impl<ABILITY_PROJECTAIL> = {
-    .OffensiveMultiplier = Impl<ABILITY_MEGA_LAUNCHER>.onOffensiveMultiplier,
+    .onOffensiveMultiplier = Impl<ABILITY_MEGA_LAUNCHER>.onOffensiveMultiplier,
     .onModifyMoveFlags = +[](ON_MODIFY_MOVE_FLAGS) -> int {
         CHECK(flag == MOVE_FLAG_KEEN_EDGE)
         return gBattleMoves[move].flags & FLAG_MEGA_LAUNCHER_BOOST;
