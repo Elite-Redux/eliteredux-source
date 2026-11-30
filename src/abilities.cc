@@ -13375,7 +13375,7 @@ template <>
 constexpr Ability Impl<ABILITY_BEACHBALL> ={
     .onDefender = +[](ON_DEFENDER) -> int {
         CHECK(ShouldApplyOnHitEffect(battler))
-        CHECK(moveType == TYPE_FIGHTING)
+        CHECK(moveType == TYPE_NORMAL)
         CHECK(CanRaiseStat(battler, STAT_SPEED))
 
         SetStatChanger(STAT_SPEED, 1);
@@ -13384,7 +13384,7 @@ constexpr Ability Impl<ABILITY_BEACHBALL> ={
     },
     .onDefensiveMultiplier =
         +[](ON_DEFENSIVE_MULTIPLIER) {
-            if (moveType == TYPE_FIGHTING) RESISTANCE(.5);
+            if (moveType == TYPE_NORMAL) RESISTANCE(.5);
         },
 };
 template <>
@@ -13410,6 +13410,17 @@ constexpr Ability Impl<ABILITY_SNAIL_SHELL> = {
     .onDefensiveMultiplier = Impl<ABILITY_SHELL_ARMOR>.onDefensiveMultiplier,
     .onCrit = Impl<ABILITY_SHELL_ARMOR>.onCrit,
     .onCritFor = Impl<ABILITY_SHELL_ARMOR>.onCritFor,
+    .breakable = TRUE,
+};
+template <>
+constexpr Ability Impl<MISTY_SHIELD> = {
+    .onImmune = +[](ON_IMMUNE) -> int {
+        CHECK(IsTerrainActive(STATUS_FIELD_MISTY_TERRAIN));
+        return Impl<ABILITY_QUEENLY_MAJESTY>.onImmune(DELEGATE_IMMUNE);
+    },
+    .onDefensiveMultiplier = +[](ON_DEFENSIVE_MULTIPLIER) {
+        if (isTerrainActive(STATUS_FIELD_MISTY_TERRAIN)) RESISTANCE(.8);
+    },
     .breakable = TRUE,
 };
 
