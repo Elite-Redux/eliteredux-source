@@ -13413,7 +13413,7 @@ constexpr Ability Impl<ABILITY_SNAIL_SHELL> = {
     .breakable = TRUE,
 };
 template <>
-constexpr Ability Impl<MISTY_SHIELD> = {
+constexpr Ability Impl<ABILITY_MISTY_SHIELD> = {
     .onImmune = +[](ON_IMMUNE) -> int {
         CHECK(IsTerrainActive(STATUS_FIELD_MISTY_TERRAIN));
         return Impl<ABILITY_QUEENLY_MAJESTY>.onImmune(DELEGATE_IMMUNE);
