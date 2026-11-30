@@ -13424,6 +13424,14 @@ constexpr Ability Impl<MISTY_SHIELD> = {
     .breakable = TRUE,
 };
 
+template <>
+constexpr Ability Impl<ABILITY_SNUGGIE> = {
+    .onAttacker = Impl<ABILITY_CUTE_CHARM>.onAttacker,
+    .onDefender = Impl<ABILITY_CUTE_CHARM>.onDefender,
+    .onDefensiveMultiplier = Impl<ABILITY_FUR_COAT>.onDefensiveMultiplier,
+    .breakable = TRUE,
+};
+
 #define FOR_EACH_ABILITY_FUNCTION(abilityId) \
     if (Intimidate<abilityId>.statsLowered[0]) count++;
 constexpr u32 IntimidateCount() {
