@@ -6684,7 +6684,7 @@ bool32 IsMoveMakingContact(MoveEnum move, u8 battlerAtk) {
             return FALSE;
     } else if (BattlerHasAbility(battlerAtk, ABILITY_LONG_REACH, TRUE)) {
         return FALSE;
-       else if (BattlerHasAbility(battlerAtk, ABILITY_PROJECTAIL, TRUE)) {
+    }   else if (BattlerHasAbility(battlerAtk, ABILITY_PROJECTAIL, TRUE)) {
         return FALSE;
     } else if (BattlerHasHoldEffect(battlerAtk, HOLD_EFFECT_PROTECTIVE_PADS, TRUE)) {
         return FALSE;
