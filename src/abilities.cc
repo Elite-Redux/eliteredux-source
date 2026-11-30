@@ -13404,6 +13404,15 @@ constexpr Ability Impl<ABILITY_DA_VINCI> = {
     .addsType = TYPE_FLYING,
 };
 
+template <>
+constexpr Ability Impl<ABILITY_SNAIL_SHELL> = {
+    .onDefender = Impl<ABILITY_GOOEY>.onDefender,
+    .onDefensiveMultiplier = Impl<ABILITY_SHELL_ARMOR>.onDefensiveMultiplier,
+    .onCrit = Impl<ABILITY_SHELL_ARMOR>.onCrit,
+    .onCritFor = Impl<ABILITY_SHELL_ARMOR>.onCritFor,
+    .breakable = TRUE,
+};
+
 #define FOR_EACH_ABILITY_FUNCTION(abilityId) \
     if (Intimidate<abilityId>.statsLowered[0]) count++;
 constexpr u32 IntimidateCount() {
