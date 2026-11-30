@@ -4652,9 +4652,9 @@ u8 GetLevelCap(void) {
     u8 levelCapSetting = gSaveBlock2Ptr->levelCaps;
     u16 currentBadge = getHighestBadge();
 
-    static const u8 levelCapsStandard[] = {20, 28, 44, 55, 65, 80, 90, 100, 100, 100};  // Easy
-    static const u8 levelCapsMore[] = {18, 25, 40, 50, 55, 70, 85, 92, 95, 100};        // More
-    static const u8 levelCapsStrict[] = {16, 23, 36, 45, 50, 55, 60, 70, 80, 100};      // Elite
+    static const u8 levelCapsStandard[] = {23, 29, 36, 45, 50, 60, 70, 80, 100, 100};  // Easy
+    static const u8 levelCapsMore[] = {15, 24, 30, 37, 46, 51, 61, 71, 81, 100};        // More
+    static const u8 levelCapsStrict[] = {14, 23, 29, 36, 45, 50, 60, 70, 80, 100};      // Elite
 
     switch (levelCapSetting) {
         default:
