@@ -2761,6 +2761,6 @@ void IncreaseBleedScore(u8 battlerAtk, u8 battlerDef, u16 move, s16* score) {
 }
 
 bool32 AI_MoveMakesContact(int battler, u32 holdEffect, u16 move) {
-    if (gBattleMoves[move].contact && BattlerHasAbility(battler, ABILITY_LONG_REACH, FALSE) && holdEffect != HOLD_EFFECT_PROTECTIVE_PADS) return TRUE;
+    if (gBattleMoves[move].contact && BattlerHasAbility(battler, ABILITY_LONG_REACH, FALSE) && BattlerHasAbility(battler, ABILITY_PROJECTAIL, FALSE) && holdEffect != HOLD_EFFECT_PROTECTIVE_PADS) return TRUE;
     return FALSE;
 }

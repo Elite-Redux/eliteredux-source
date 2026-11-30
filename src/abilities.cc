@@ -13353,7 +13353,7 @@ constexpr Ability Impl<ABILITY_CRASHOUT> = {
         return FALSE;
     },
     .onReactive = +[](ON_REACTIVE) -> int {
-        CHECK(Random() % 100 < 5)
+        CHECK(Random() % 100 < 15)
         CHECK(gRoundStructs[battler].damaged)
         CHECK_NOT(GetAbilityState(battler, ability))
         CHECK_NOT(GetOncePerTurnAbilityCounter(battler, ability))
@@ -13375,7 +13375,7 @@ template <>
 constexpr Ability Impl<ABILITY_BEACHBALL> ={
     .onDefender = +[](ON_DEFENDER) -> int {
         CHECK(ShouldApplyOnHitEffect(battler))
-        CHECK(moveType == TYPE_FIGHTING)
+        CHECK(moveType == TYPE_NORMAL)
         CHECK(CanRaiseStat(battler, STAT_SPEED))
 
         SetStatChanger(STAT_SPEED, 1);
@@ -13384,7 +13384,7 @@ constexpr Ability Impl<ABILITY_BEACHBALL> ={
     },
     .onDefensiveMultiplier =
         +[](ON_DEFENSIVE_MULTIPLIER) {
-            if (moveType == TYPE_FIGHTING) RESISTANCE(.5);
+            if (moveType == TYPE_NORMAL) RESISTANCE(.5);
         },
 };
 template <>
@@ -13411,6 +13411,34 @@ constexpr Ability Impl<ABILITY_SNAIL_SHELL> = {
     .onCrit = Impl<ABILITY_SHELL_ARMOR>.onCrit,
     .onCritFor = Impl<ABILITY_SHELL_ARMOR>.onCritFor,
     .breakable = TRUE,
+};
+template <>
+constexpr Ability Impl<MISTY_SHIELD> = {
+    .onImmune = +[](ON_IMMUNE) -> int {
+        CHECK(IsTerrainActive(STATUS_FIELD_MISTY_TERRAIN));
+        return Impl<ABILITY_QUEENLY_MAJESTY>.onImmune(DELEGATE_IMMUNE);
+    },
+    .onDefensiveMultiplier = +[](ON_DEFENSIVE_MULTIPLIER) {
+        if (isTerrainActive(STATUS_FIELD_MISTY_TERRAIN)) RESISTANCE(.8);
+    },
+    .breakable = TRUE,
+};
+
+template <>
+constexpr Ability Impl<ABILITY_SNUGGIE> = {
+    .onAttacker = Impl<ABILITY_CUTE_CHARM>.onAttacker,
+    .onDefender = Impl<ABILITY_CUTE_CHARM>.onDefender,
+    .onDefensiveMultiplier = Impl<ABILITY_FUR_COAT>.onDefensiveMultiplier,
+    .breakable = TRUE,
+};
+
+template <>
+constexpr Ability Impl<ABILITY_PROJECTAIL> = {
+    .OffensiveMultiplier = Impl<ABILITY_MEGA_LAUNCHER>.onOffensiveMultiplier,
+    .onModifyMoveFlags = +[](ON_MODIFY_MOVE_FLAGS) -> int {
+        CHECK(flag == MOVE_FLAG_KEEN_EDGE)
+        return gBattleMoves[move].flags & FLAG_MEGA_LAUNCHER_BOOST;
+    },
 };
 
 #define FOR_EACH_ABILITY_FUNCTION(abilityId) \
