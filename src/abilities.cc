@@ -13433,7 +13433,7 @@ constexpr Ability Impl<ABILITY_SNUGGIE> = {
 };
 
 template <>
-constexpr Ability Impl<ABILITY_HARPOON> = {
+constexpr Ability Impl<ABILITY_PROJECTAIL> = {
     .OffensiveMultiplier = Impl<ABILITY_MEGA_LAUNCHER>.onOffensiveMultiplier,
     .onModifyMoveFlags = +[](ON_MODIFY_MOVE_FLAGS) -> int {
         CHECK(flag == MOVE_FLAG_KEEN_EDGE)
