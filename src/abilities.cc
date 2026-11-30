@@ -13353,7 +13353,7 @@ constexpr Ability Impl<ABILITY_CRASHOUT> = {
         return FALSE;
     },
     .onReactive = +[](ON_REACTIVE) -> int {
-        CHECK(Random() % 100 < 5)
+        CHECK(Random() % 100 < 15)
         CHECK(gRoundStructs[battler].damaged)
         CHECK_NOT(GetAbilityState(battler, ability))
         CHECK_NOT(GetOncePerTurnAbilityCounter(battler, ability))
@@ -13430,6 +13430,15 @@ constexpr Ability Impl<ABILITY_SNUGGIE> = {
     .onDefender = Impl<ABILITY_CUTE_CHARM>.onDefender,
     .onDefensiveMultiplier = Impl<ABILITY_FUR_COAT>.onDefensiveMultiplier,
     .breakable = TRUE,
+};
+
+template <>
+constexpr Ability Impl<ABILITY_HARPOON> = {
+    .OffensiveMultiplier = Impl<ABILITY_MEGA_LAUNCHER>.onOffensiveMultiplier,
+    .onModifyMoveFlags = +[](ON_MODIFY_MOVE_FLAGS) -> int {
+        CHECK(flag == MOVE_FLAG_KEEN_EDGE)
+        return gBattleMoves[move].flags & FLAG_MEGA_LAUNCHER_BOOST;
+    },
 };
 
 #define FOR_EACH_ABILITY_FUNCTION(abilityId) \
