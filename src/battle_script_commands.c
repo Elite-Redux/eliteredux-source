@@ -3103,6 +3103,8 @@ int GetMoveEffectChance(int battler, MoveEnum move, int moveEffect, int baseChan
     // Flinch as a secondary effect will always fail on player use (excluded for moves with 100% Flinch chance such as Fake Out and First Impression)
     if (moveEffect == MOVE_EFFECT_FLINCH && baseChance < 100 && isHellMode() && GetBattlerSide(battler) == B_SIDE_PLAYER) return 0;
 
+    int chanceBeforeAbilities = baseChance;
+
     for (int i = 0; i < gBattlersCount; i++) {
         int abilityBattler = (battler + i) % gBattlersCount;
         FILTER(i == 0 || IsBattlerAlive(abilityBattler))
@@ -3111,6 +3113,11 @@ int GetMoveEffectChance(int battler, MoveEnum move, int moveEffect, int baseChan
                    gAbilities[ability].onModifyEffectChance && IsApplyOnFlagAppropriate(battler, abilityBattler, gAbilities[ability].onModifyEffectChanceFor),
                    gAbilities[ability].onModifyEffectChance(battler, move, moveEffect, &baseChance))
     }
+
+    // Metaphor Cloak: only damaging moves get their effect chance doubled,
+    // and it doesn't stack with abilities that already raised the chance (Serene Grace, Pyromancy...)
+    if (BattlerHasHoldEffect(battler, HOLD_EFFECT_METAPHOR_CLOAK, TRUE) && !IS_MOVE_STATUS(move) && baseChance <= chanceBeforeAbilities)
+        baseChance *= 2;
 
     if (gSideTimers[GetBattlerSide(battler)].rainbowTimer) baseChance *= 2;
 

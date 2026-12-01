@@ -7788,6 +7788,8 @@ u32 CalcFinalDmg(u32 dmg, MoveEnum move, u8 battlerAtk, u8 battlerDef, u8 moveTy
     // See Eviolite above
     if (BattlerHasHoldEffect(battlerAtk, HOLD_EFFECT_EXPERT_BELT, TRUE) && typeEffectivenessModifier >= UQ_4_12(2.0)) MulModifier(&finalModifier, UQ_4_12(1.2));
     if (BattlerHasHoldEffect(battlerAtk, HOLD_EFFECT_LIFE_ORB, TRUE)) MulModifier(&finalModifier, UQ_4_12(1.3));
+    // Metaphor Cloak: moves with a secondary effect deal half damage (their effect chance is doubled in GetMoveEffectChance)
+    if (BattlerHasHoldEffect(battlerAtk, HOLD_EFFECT_METAPHOR_CLOAK, TRUE) && gBattleMoves[move].flags & FLAG_SHEER_FORCE_BOOST) MulModifier(&finalModifier, UQ_4_12(0.5));
 
     // target's hold effect
     switch (GetBattlerHoldEffect(battlerDef, TRUE)) {

@@ -2018,7 +2018,8 @@ static const u8 sText_HoldEffectPunchingGlove[] = _("Punching Glove");
 static const u8 sText_HoldEffectCovertCloak[] = _("Covert Cloak");
 static const u8 sText_HoldEffectBoosterEnergy[] = _("Booster Energy");
 static const u8 sText_HoldEffectLoadedDice[] = _("Loaded Dice");
-static const u8 *const sHoldEffectNames[] = 
+static const u8 sText_HoldEffectMetaphorCloak[] = _("Metaphor Cloak");
+static const u8 *const sHoldEffectNames[] =
 {
     [HOLD_EFFECT_NONE] = sText_HoldEffectNone,
     [HOLD_EFFECT_RESTORE_HP] = sText_HoldEffectRestoreHp,
@@ -2147,6 +2148,7 @@ static const u8 *const sHoldEffectNames[] =
     [HOLD_EFFECT_COVERT_CLOAK] = sText_HoldEffectCovertCloak,
     [HOLD_EFFECT_BOOSTER_ENERGY] = sText_HoldEffectBoosterEnergy,
     [HOLD_EFFECT_LOADED_DICE] = sText_HoldEffectLoadedDice,
+    [HOLD_EFFECT_METAPHOR_CLOAK] = sText_HoldEffectMetaphorCloak,
 };
 static const u8 *GetHoldEffectName(u16 holdEffect)
 {
