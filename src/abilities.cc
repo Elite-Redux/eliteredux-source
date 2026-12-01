@@ -3998,6 +3998,10 @@ constexpr Ability Impl<ABILITY_LEAD_COAT> = {
 
 template <>
 constexpr Ability Impl<ABILITY_AMPHIBIOUS> = {
+    .onDefensiveMultiplier =
+        +[](ON_DEFENSIVE_MULTIPLIER) {
+            if (moveType == TYPE_WATER) RESISTANCE(.5);
+        },
     .onStab = +[](ON_STAB) -> int { return moveType == TYPE_WATER; },
     .onStatusImmune = +[](ON_STATUS_IMMUNE) -> int {
         CHECK(status & CHECK_DRENCH)
