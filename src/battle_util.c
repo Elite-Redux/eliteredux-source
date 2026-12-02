@@ -2606,7 +2606,7 @@ u8 DoBattlerEndTurnEffects(void) {
                 effect++;
                 break;
             case ENDTURN_PARASITIC_SPORES_DAMAGE:
-                if (IsBattlerAlive(gActiveBattler) && gVolatileStructs[gActiveBattler].parasiticSpores && !IS_BATTLER_OF_TYPE(gActiveBattler, TYPE_GHOST)) {
+                if (IsBattlerAlive(gActiveBattler) && gVolatileStructs[gActiveBattler].parasiticSpores && !IS_BATTLER_OF_TYPE(gActiveBattler, TYPE_GRASS)) {
                     MAGIC_GUARD_CHECK;
 
                     gBattleMoveDamage = gBattleMons[gActiveBattler].maxHP / 8;
