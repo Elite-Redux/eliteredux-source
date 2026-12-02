@@ -13445,6 +13445,18 @@ constexpr Ability Impl<ABILITY_PROJECTAIL> = {
     },
 };
 
+template <>
+constexpr Ability Impl<ABILITY_CURSED_DOLL> = {
+    .onDefensiveMultiplier =
+        +[](ON_DEFENSIVE_MULTIPLIER) {
+            Impl<ABILITY_BAD_OMEN>.onDefensiveMultiplier(DELEGATE_DEFENSIVE_MULTIPLIER);
+            Impl<ABILITY_FEARLESS>.onDefensiveMultiplier(DELEGATE_DEFENSIVE_MULTIPLIER);
+        },
+    .onStatusImmune = Impl<ABILITY_FEARLESS>.onStatusImmune,
+    .onBlockStatDrops = Impl<ABILITY_FEARLESS>.onBlockStatDrops,
+        .breakable = TRUE,
+};
+
 #define FOR_EACH_ABILITY_FUNCTION(abilityId) \
     if (Intimidate<abilityId>.statsLowered[0]) count++;
 constexpr u32 IntimidateCount() {

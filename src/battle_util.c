@@ -7918,7 +7918,7 @@ static s32 DoMoveDamageCalc(MoveEnum move,
 
     // Add a random factor.
     if (randomFactor) {
-        s32 roll = (IsAbilityOnSide(battlerDef, ABILITY_BAD_LUCK) || IsAbilityOnSide(battlerDef, ABILITY_BAD_OMEN)) ? 15 : Random() % 16;
+        s32 roll = (IsAbilityOnSide(battlerDef, ABILITY_BAD_LUCK) || IsAbilityOnSide(battlerDef, ABILITY_BAD_OMEN) || IsAbilityOnSide(battlerDef, ABILITY_CURSED_DOLL)) ? 15 : Random() % 16;
         dmg *= 100 - roll;
         dmg /= 100;
     }
@@ -7931,7 +7931,7 @@ static s32 DoMoveDamageCalc(MoveEnum move,
 s32 DoMoveDamageCalcBattleMenu(MoveEnum move, u8 battlerAtk, u8 battlerDef, u8* moveType, u8 critRoll, u8 randomFactor, u16* typeEffectivenessModifier) {
     s32 dmg = DoMoveDamageCalc(move, battlerAtk, battlerDef, moveType, 0, critRoll, FALSE, FALSE, typeEffectivenessModifier);
 
-    if (IsAbilityOnSide(battlerDef, ABILITY_BAD_LUCK) || IsAbilityOnSide(battlerDef, ABILITY_BAD_OMEN)) randomFactor = 16;
+    if (IsAbilityOnSide(battlerDef, ABILITY_BAD_LUCK) || IsAbilityOnSide(battlerDef, ABILITY_BAD_OMEN) || IsAbilityOnSide(battlerDef, ABILITY_CURSED_DOLL)) randomFactor = 16;
 
     // Add a random factor.
     dmg *= 100 - randomFactor;
