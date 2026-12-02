@@ -67,10 +67,17 @@
 #include "abilities.hh"
 
 #define GLOBAL_DEXNAV_SEARCH_LEVEL 0
-#define HIDDEN_WILD_COUNT 3
 #define TEXT_SKIP_DRAW 0xFF
 #define NUM_POKEMON_ICONS 12
 #define DEXNAV_MAX_SHOWN_ROWS 5
+
+// DexNav shows at most NUM_POKEMON_ICONS Pokemon for each kind of encounter (include/wild_encounter.h)
+STATIC_ASSERT(LAND_WILD_COUNT <= NUM_POKEMON_ICONS, DexNavFitsLandSlots)
+STATIC_ASSERT(WATER_WILD_COUNT <= NUM_POKEMON_ICONS, DexNavFitsWaterSlots)
+STATIC_ASSERT(ROCK_WILD_COUNT <= NUM_POKEMON_ICONS, DexNavFitsRockSmashSlots)
+STATIC_ASSERT(FISH_WILD_COUNT <= NUM_POKEMON_ICONS, DexNavFitsFishingSlots)
+STATIC_ASSERT(HONEY_WILD_COUNT <= NUM_POKEMON_ICONS, DexNavFitsHoneySlots)
+STATIC_ASSERT(HIDDEN_WILD_COUNT <= NUM_POKEMON_ICONS, DexNavFitsHiddenSlots)
 
 // Config
 #define DEXNAV_PLUS_UNLOCK_FLAG FLAG_RESCUED_BIRCH
@@ -158,7 +165,7 @@ struct DexNavSearch {
 struct DexNavGUI {
     MainCallback savedCallback;
     u8 state;
-    u16 routeSpecies[DEXNAV_ROWS_COUNT][LAND_WILD_COUNT];
+    u16 routeSpecies[DEXNAV_ROWS_COUNT][NUM_POKEMON_ICONS];
     u16 routeSpeciesNum[DEXNAV_ROWS_COUNT];
     u8 routeRows[DEXNAV_ROWS_COUNT];
     u8 rowNum;
@@ -1437,7 +1444,7 @@ static u8 GetEncounterLevelFromMapData(SpeciesEnum species, u8 environment) {
             if (fishingMonsInfo == NULL || !FlagGet(DEXNAV_FISHING_MONS_UNLOCK_FLAG))
                 return MON_LEVEL_NONEXISTENT;  // Hidden pokemon should only appear on walkable tiles or surf tiles
 
-            for (i = 0; i < LAND_WILD_COUNT; i++) {
+            for (i = 0; i < FISH_WILD_COUNT; i++) {
                 if (GetSpecies(fishingMonsInfo, i) == species) {
                     min = (min < fishingMonsInfo->wildPokemon[i].minLevel) ? min : fishingMonsInfo->wildPokemon[i].minLevel;
                     max = (max > fishingMonsInfo->wildPokemon[i].maxLevel) ? max : fishingMonsInfo->wildPokemon[i].maxLevel;
@@ -1449,7 +1456,7 @@ static u8 GetEncounterLevelFromMapData(SpeciesEnum species, u8 environment) {
             if (rockSmashMonsInfo == NULL || !FlagGet(DEXNAV_HEADBUTT_MONS_UNLOCK_FLAG))
                 return MON_LEVEL_NONEXISTENT;  // Hidden pokemon should only appear on walkable tiles or surf tiles
 
-            for (i = 0; i < LAND_WILD_COUNT; i++) {
+            for (i = 0; i < ROCK_WILD_COUNT; i++) {
                 if (GetSpecies(rockSmashMonsInfo, i) == species) {
                     min = (min < rockSmashMonsInfo->wildPokemon[i].minLevel) ? min : rockSmashMonsInfo->wildPokemon[i].minLevel;
                     max = (max > rockSmashMonsInfo->wildPokemon[i].maxLevel) ? max : rockSmashMonsInfo->wildPokemon[i].maxLevel;
@@ -1461,7 +1468,7 @@ static u8 GetEncounterLevelFromMapData(SpeciesEnum species, u8 environment) {
             if (honeyMonsInfo == NULL || !FlagGet(DEXNAV_HONEY_MONS_UNLOCK_FLAG))
                 return MON_LEVEL_NONEXISTENT;  // Hidden pokemon should only appear on walkable tiles or surf tiles
 
-            for (i = 0; i < LAND_WILD_COUNT; i++) {
+            for (i = 0; i < HONEY_WILD_COUNT; i++) {
                 if (GetSpecies(honeyMonsInfo, i) == species) {
                     min = (min < honeyMonsInfo->wildPokemon[i].minLevel) ? min : honeyMonsInfo->wildPokemon[i].minLevel;
                     max = (max > honeyMonsInfo->wildPokemon[i].maxLevel) ? max : honeyMonsInfo->wildPokemon[i].maxLevel;
@@ -1719,7 +1726,7 @@ static void DexNavFadeAndExit(void) {
 static bool8 SpeciesInArray(SpeciesEnum species, u8 section) {
     u32 i;
 
-    for (i = 0; i < LAND_WILD_COUNT; i++) {
+    for (i = 0; i < NUM_POKEMON_ICONS; i++) {
         if (sDexNavUiDataPtr->routeSpecies[section][i] == species) return TRUE;
     }
 

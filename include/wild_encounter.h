@@ -1,11 +1,16 @@
 #ifndef GUARD_WILD_ENCOUNTER_H
 #define GUARD_WILD_ENCOUNTER_H
 
+// How many slots each kind of wild encounter has. These must match the "fields" at the top of
+// src/data/wild_encounters.json (Porymap's encounter fields, or the ER Editor's slot chances),
+// and every table must have this many Pokemon. The build checks both (src/wild_encounter.c and
+// the template src/data/wild_encounters.json.txt). DexNav shows at most 12 per kind.
 #define LAND_WILD_COUNT     12
-#define WATER_WILD_COUNT    5
-#define ROCK_WILD_COUNT     5
+#define WATER_WILD_COUNT    4
+#define ROCK_WILD_COUNT     4
 #define FISH_WILD_COUNT     10
 #define HONEY_WILD_COUNT    6
+#define HIDDEN_WILD_COUNT   3
 
 struct WildPokemon
 {

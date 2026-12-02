@@ -36,7 +36,7 @@ extern const u8 EventScript_RepelWoreOff[];
 static bool8 IsWildLevelAllowedByRepel(u8 level);
 static void ApplyFluteEncounterRateMod(u32 *encRate);
 static void ApplyCleanseTagEncounterRateMod(u32 *encRate);
-static bool8 TryGetAbilityInfluencedWildMonIndex(const struct WildPokemon *wildMon, u8 type, AbilityEnum ability, u8 *monIndex);
+static bool8 TryGetAbilityInfluencedWildMonIndex(const struct WildPokemon *wildMon, u8 numMon, u8 type, AbilityEnum ability, u8 *monIndex);
 static bool8 IsAbilityAllowingEncounter(u8 level);
 static u8 GetMedianLevelOfPlayerParty(void);
 
@@ -72,97 +72,64 @@ static bool8 CheckFeebas(void) {
     return FALSE;
 }
 
-u8 ChooseWildMonIndex_Land(void) {
-    u8 rand;
-    if (!gSaveBlock2Ptr->encounterRandomizedMode && gSaveBlock2Ptr->encounterRandomizedLegendaryMode) {
-        rand = Random() % (ENCOUNTER_CHANCE_LAND_MONS_TOTAL / 2);
-    } else {
-        rand = Random() % ENCOUNTER_CHANCE_LAND_MONS_TOTAL;
-    }
+// The slot counts in include/wild_encounter.h must match the encounter fields in wild_encounters.json
+STATIC_ASSERT(ENCOUNTER_SLOTS_LAND_MONS == LAND_WILD_COUNT, LandSlotsMatchWildEncountersJson)
+STATIC_ASSERT(ENCOUNTER_SLOTS_WATER_MONS == WATER_WILD_COUNT, WaterSlotsMatchWildEncountersJson)
+STATIC_ASSERT(ENCOUNTER_SLOTS_ROCK_SMASH_MONS == ROCK_WILD_COUNT, RockSmashSlotsMatchWildEncountersJson)
+STATIC_ASSERT(ENCOUNTER_SLOTS_FISHING_MONS == FISH_WILD_COUNT, FishingSlotsMatchWildEncountersJson)
+STATIC_ASSERT(ENCOUNTER_SLOTS_HONEY_MONS == HONEY_WILD_COUNT, HoneySlotsMatchWildEncountersJson)
+#ifdef ENCOUNTER_SLOTS_HIDDEN_MONS
+STATIC_ASSERT(ENCOUNTER_SLOTS_HIDDEN_MONS == HIDDEN_WILD_COUNT, HiddenSlotsMatchWildEncountersJson)
+#endif
 
-    if (rand < ENCOUNTER_CHANCE_LAND_MONS_SLOT_0)
-        return 0;
-    else if (rand >= ENCOUNTER_CHANCE_LAND_MONS_SLOT_0 && rand < ENCOUNTER_CHANCE_LAND_MONS_SLOT_1)
-        return 1;
-    else if (rand >= ENCOUNTER_CHANCE_LAND_MONS_SLOT_1 && rand < ENCOUNTER_CHANCE_LAND_MONS_SLOT_2)
-        return 2;
-    else if (rand >= ENCOUNTER_CHANCE_LAND_MONS_SLOT_2 && rand < ENCOUNTER_CHANCE_LAND_MONS_SLOT_3)
-        return 3;
-    else if (rand >= ENCOUNTER_CHANCE_LAND_MONS_SLOT_3 && rand < ENCOUNTER_CHANCE_LAND_MONS_SLOT_4)
-        return 4;
-    else if (rand >= ENCOUNTER_CHANCE_LAND_MONS_SLOT_4 && rand < ENCOUNTER_CHANCE_LAND_MONS_SLOT_5)
-        return 5;
-    else if (rand >= ENCOUNTER_CHANCE_LAND_MONS_SLOT_5 && rand < ENCOUNTER_CHANCE_LAND_MONS_SLOT_6)
-        return 6;
-    else if (rand >= ENCOUNTER_CHANCE_LAND_MONS_SLOT_6 && rand < ENCOUNTER_CHANCE_LAND_MONS_SLOT_7)
-        return 7;
-    else if (rand >= ENCOUNTER_CHANCE_LAND_MONS_SLOT_7 && rand < ENCOUNTER_CHANCE_LAND_MONS_SLOT_8)
-        return 8;
-    else if (rand >= ENCOUNTER_CHANCE_LAND_MONS_SLOT_8 && rand < ENCOUNTER_CHANCE_LAND_MONS_SLOT_9)
-        return 9;
-    else if (rand >= ENCOUNTER_CHANCE_LAND_MONS_SLOT_9 && rand < ENCOUNTER_CHANCE_LAND_MONS_SLOT_10)
-        return 10;
-    else
-        return 11;
+// Picks a slot by the chances in wild_encounters.json, for any number of slots. `chances` holds each
+// slot's running total (the build makes them from the json's encounter_rates: ENCOUNTER_CHANCE_*_SLOT_*),
+// and `total` is the last running total, or less to pick only among the first slots.
+static u8 ChooseEncounterSlot(const u16 *chances, u8 count, u16 total) {
+    u16 rand = Random() % total;
+    u8 i;
+
+    for (i = 0; i < count - 1; i++) {
+        if (rand < chances[i]) return i;
+    }
+    return count - 1;
 }
 
-u8 ChooseWildMonIndex_WaterRock(void) {
-    u8 rand = Random() % ENCOUNTER_CHANCE_WATER_MONS_TOTAL;
+u8 ChooseWildMonIndex_Land(void) {
+    u16 total = ENCOUNTER_CHANCE_LAND_MONS_TOTAL;
 
-    if (rand < ENCOUNTER_CHANCE_WATER_MONS_SLOT_0)
-        return 0;
-    else if (rand >= ENCOUNTER_CHANCE_WATER_MONS_SLOT_0 && rand < ENCOUNTER_CHANCE_WATER_MONS_SLOT_1)
-        return 1;
-    else if (rand >= ENCOUNTER_CHANCE_WATER_MONS_SLOT_1 && rand < ENCOUNTER_CHANCE_WATER_MONS_SLOT_2)
-        return 2;
-    // Encounter slots for surf and rock smash reduced to 4 (60%, 30%, 5%, 5%)
-    else
-        return 3;
+    // Legendary encounter mode only picks among the first half of the chances
+    if (!gSaveBlock2Ptr->encounterRandomizedMode && gSaveBlock2Ptr->encounterRandomizedLegendaryMode) total /= 2;
+
+    return ChooseEncounterSlot(sEncounterChances_LAND_MONS, LAND_WILD_COUNT, total);
+}
+
+// Surfing (Rock Smash used these chances too; it has its own now, below)
+u8 ChooseWildMonIndex_WaterRock(void) {
+    return ChooseEncounterSlot(sEncounterChances_WATER_MONS, WATER_WILD_COUNT, ENCOUNTER_CHANCE_WATER_MONS_TOTAL);
+}
+
+static u8 ChooseWildMonIndex_RockSmash(void) {
+    return ChooseEncounterSlot(sEncounterChances_ROCK_SMASH_MONS, ROCK_WILD_COUNT, ENCOUNTER_CHANCE_ROCK_SMASH_MONS_TOTAL);
 }
 
 static u8 ChooseWildMonIndex_Honey(void) {
-    u8 rand = Random() % ENCOUNTER_CHANCE_HONEY_MONS_TOTAL;
-
-    if (rand < ENCOUNTER_CHANCE_HONEY_MONS_SLOT_0)
-        return 0;
-    else if (rand >= ENCOUNTER_CHANCE_HONEY_MONS_SLOT_0 && rand < ENCOUNTER_CHANCE_HONEY_MONS_SLOT_1)
-        return 1;
-    else if (rand >= ENCOUNTER_CHANCE_HONEY_MONS_SLOT_1 && rand < ENCOUNTER_CHANCE_HONEY_MONS_SLOT_2)
-        return 2;
-    else if (rand >= ENCOUNTER_CHANCE_HONEY_MONS_SLOT_2 && rand < ENCOUNTER_CHANCE_HONEY_MONS_SLOT_3)
-        return 3;
-    else if (rand >= ENCOUNTER_CHANCE_HONEY_MONS_SLOT_3 && rand < ENCOUNTER_CHANCE_HONEY_MONS_SLOT_4)
-        return 4;
-    else
-        return 5;
+    return ChooseEncounterSlot(sEncounterChances_HONEY_MONS, HONEY_WILD_COUNT, ENCOUNTER_CHANCE_HONEY_MONS_TOTAL);
 }
 
-static u8 ChooseWildMonIndex_Fishing(u8 rod) {
-    u8 wildMonIndex = 0;
-    u8 rand = Random() % max(max(ENCOUNTER_CHANCE_FISHING_MONS_OLD_ROD_TOTAL, ENCOUNTER_CHANCE_FISHING_MONS_GOOD_ROD_TOTAL),
-                             ENCOUNTER_CHANCE_FISHING_MONS_SUPER_ROD_TOTAL);
+// Each rod has its own slots in the fishing table (the json's "groups"), picked by that rod's chances
+#define CHOOSE_ROD_SLOT(ROD) sEncounterSlots_FISHING_MONS_##ROD[ChooseEncounterSlot(sEncounterChances_FISHING_MONS_##ROD, ARRAY_COUNT(sEncounterSlots_FISHING_MONS_##ROD), ENCOUNTER_CHANCE_FISHING_MONS_##ROD##_TOTAL)]
 
+static u8 ChooseWildMonIndex_Fishing(u8 rod) {
     switch (rod) {
         case OLD_ROD:
-            if (rand < ENCOUNTER_CHANCE_FISHING_MONS_OLD_ROD_SLOT_0)
-                wildMonIndex = 0;
-            else
-                wildMonIndex = 1;
-            break;
+            return CHOOSE_ROD_SLOT(OLD_ROD);
         case GOOD_ROD:
-            if (rand < ENCOUNTER_CHANCE_FISHING_MONS_GOOD_ROD_SLOT_2) wildMonIndex = 2;
-            if (rand >= ENCOUNTER_CHANCE_FISHING_MONS_GOOD_ROD_SLOT_2 && rand < ENCOUNTER_CHANCE_FISHING_MONS_GOOD_ROD_SLOT_3) wildMonIndex = 3;
-            if (rand >= ENCOUNTER_CHANCE_FISHING_MONS_GOOD_ROD_SLOT_3 && rand < ENCOUNTER_CHANCE_FISHING_MONS_GOOD_ROD_SLOT_4) wildMonIndex = 4;
-            break;
+            return CHOOSE_ROD_SLOT(GOOD_ROD);
         case SUPER_ROD:
-            if (rand < ENCOUNTER_CHANCE_FISHING_MONS_SUPER_ROD_SLOT_5) wildMonIndex = 5;
-            if (rand >= ENCOUNTER_CHANCE_FISHING_MONS_SUPER_ROD_SLOT_5 && rand < ENCOUNTER_CHANCE_FISHING_MONS_SUPER_ROD_SLOT_6) wildMonIndex = 6;
-            if (rand >= ENCOUNTER_CHANCE_FISHING_MONS_SUPER_ROD_SLOT_6 && rand < ENCOUNTER_CHANCE_FISHING_MONS_SUPER_ROD_SLOT_7) wildMonIndex = 7;
-            if (rand >= ENCOUNTER_CHANCE_FISHING_MONS_SUPER_ROD_SLOT_7 && rand < ENCOUNTER_CHANCE_FISHING_MONS_SUPER_ROD_SLOT_8) wildMonIndex = 8;
-            if (rand >= ENCOUNTER_CHANCE_FISHING_MONS_SUPER_ROD_SLOT_8 && rand < ENCOUNTER_CHANCE_FISHING_MONS_SUPER_ROD_SLOT_9) wildMonIndex = 9;
-            break;
+            return CHOOSE_ROD_SLOT(SUPER_ROD);
     }
-    return wildMonIndex;
+    return 0;
 }
 
 // Used to scale wild Pokemon levels
@@ -389,27 +356,27 @@ bool8 TryGenerateWildMon(const struct WildPokemonInfo *wildMonInfo, u8 area, u8 
     switch (area) {
         case WILD_AREA_BERRY:
         case WILD_AREA_LAND:
-            if (TryGetAbilityInfluencedWildMonIndex(wildMonInfo->wildPokemon, TYPE_STEEL, ABILITY_MAGNET_PULL, &wildMonIndex)) break;
-            if (TryGetAbilityInfluencedWildMonIndex(wildMonInfo->wildPokemon, TYPE_ELECTRIC, ABILITY_STATIC, &wildMonIndex)) break;
-            if (TryGetAbilityInfluencedWildMonIndex(wildMonInfo->wildPokemon, TYPE_ELECTRIC, ABILITY_LIGHTNING_ROD, &wildMonIndex)) break;
-            if (TryGetAbilityInfluencedWildMonIndex(wildMonInfo->wildPokemon, TYPE_FIRE, ABILITY_FLASH_FIRE, &wildMonIndex)) break;
-            if (TryGetAbilityInfluencedWildMonIndex(wildMonInfo->wildPokemon, TYPE_GRASS, ABILITY_HARVEST, &wildMonIndex)) break;
-            if (TryGetAbilityInfluencedWildMonIndex(wildMonInfo->wildPokemon, TYPE_WATER, ABILITY_STORM_DRAIN, &wildMonIndex)) break;
+            if (TryGetAbilityInfluencedWildMonIndex(wildMonInfo->wildPokemon, LAND_WILD_COUNT, TYPE_STEEL, ABILITY_MAGNET_PULL, &wildMonIndex)) break;
+            if (TryGetAbilityInfluencedWildMonIndex(wildMonInfo->wildPokemon, LAND_WILD_COUNT, TYPE_ELECTRIC, ABILITY_STATIC, &wildMonIndex)) break;
+            if (TryGetAbilityInfluencedWildMonIndex(wildMonInfo->wildPokemon, LAND_WILD_COUNT, TYPE_ELECTRIC, ABILITY_LIGHTNING_ROD, &wildMonIndex)) break;
+            if (TryGetAbilityInfluencedWildMonIndex(wildMonInfo->wildPokemon, LAND_WILD_COUNT, TYPE_FIRE, ABILITY_FLASH_FIRE, &wildMonIndex)) break;
+            if (TryGetAbilityInfluencedWildMonIndex(wildMonInfo->wildPokemon, LAND_WILD_COUNT, TYPE_GRASS, ABILITY_HARVEST, &wildMonIndex)) break;
+            if (TryGetAbilityInfluencedWildMonIndex(wildMonInfo->wildPokemon, LAND_WILD_COUNT, TYPE_WATER, ABILITY_STORM_DRAIN, &wildMonIndex)) break;
 
             wildMonIndex = ChooseWildMonIndex_Land();
             break;
         case WILD_AREA_WATER:
-            if (TryGetAbilityInfluencedWildMonIndex(wildMonInfo->wildPokemon, TYPE_STEEL, ABILITY_MAGNET_PULL, &wildMonIndex)) break;
-            if (TryGetAbilityInfluencedWildMonIndex(wildMonInfo->wildPokemon, TYPE_ELECTRIC, ABILITY_STATIC, &wildMonIndex)) break;
-            if (TryGetAbilityInfluencedWildMonIndex(wildMonInfo->wildPokemon, TYPE_ELECTRIC, ABILITY_LIGHTNING_ROD, &wildMonIndex)) break;
-            if (TryGetAbilityInfluencedWildMonIndex(wildMonInfo->wildPokemon, TYPE_FIRE, ABILITY_FLASH_FIRE, &wildMonIndex)) break;
-            if (TryGetAbilityInfluencedWildMonIndex(wildMonInfo->wildPokemon, TYPE_GRASS, ABILITY_HARVEST, &wildMonIndex)) break;
-            if (TryGetAbilityInfluencedWildMonIndex(wildMonInfo->wildPokemon, TYPE_WATER, ABILITY_STORM_DRAIN, &wildMonIndex)) break;
+            if (TryGetAbilityInfluencedWildMonIndex(wildMonInfo->wildPokemon, WATER_WILD_COUNT, TYPE_STEEL, ABILITY_MAGNET_PULL, &wildMonIndex)) break;
+            if (TryGetAbilityInfluencedWildMonIndex(wildMonInfo->wildPokemon, WATER_WILD_COUNT, TYPE_ELECTRIC, ABILITY_STATIC, &wildMonIndex)) break;
+            if (TryGetAbilityInfluencedWildMonIndex(wildMonInfo->wildPokemon, WATER_WILD_COUNT, TYPE_ELECTRIC, ABILITY_LIGHTNING_ROD, &wildMonIndex)) break;
+            if (TryGetAbilityInfluencedWildMonIndex(wildMonInfo->wildPokemon, WATER_WILD_COUNT, TYPE_FIRE, ABILITY_FLASH_FIRE, &wildMonIndex)) break;
+            if (TryGetAbilityInfluencedWildMonIndex(wildMonInfo->wildPokemon, WATER_WILD_COUNT, TYPE_GRASS, ABILITY_HARVEST, &wildMonIndex)) break;
+            if (TryGetAbilityInfluencedWildMonIndex(wildMonInfo->wildPokemon, WATER_WILD_COUNT, TYPE_WATER, ABILITY_STORM_DRAIN, &wildMonIndex)) break;
 
             wildMonIndex = ChooseWildMonIndex_WaterRock();
             break;
         case WILD_AREA_ROCKS:
-            wildMonIndex = ChooseWildMonIndex_WaterRock();
+            wildMonIndex = ChooseWildMonIndex_RockSmash();
             break;
         case WILD_AREA_HONEY:
             wildMonIndex = ChooseWildMonIndex_Honey();
@@ -1144,7 +1111,7 @@ static bool8 TryGetRandomWildMonIndexByType(const struct WildPokemon *wildMon, u
     return TRUE;
 }
 
-static bool8 TryGetAbilityInfluencedWildMonIndex(const struct WildPokemon *wildMon, u8 type, AbilityEnum ability, u8 *monIndex) {
+static bool8 TryGetAbilityInfluencedWildMonIndex(const struct WildPokemon *wildMon, u8 numMon, u8 type, AbilityEnum ability, u8 *monIndex) {
     if (GetMonData(&gPlayerParty[0], MON_DATA_SANITY_IS_EGG))
         return FALSE;
     else if (GetMonAbility(&gPlayerParty[0]) != ability)
@@ -1152,7 +1119,7 @@ static bool8 TryGetAbilityInfluencedWildMonIndex(const struct WildPokemon *wildM
     else if (Random() % 2 != 0)
         return FALSE;
 
-    return TryGetRandomWildMonIndexByType(wildMon, type, LAND_WILD_COUNT, monIndex);
+    return TryGetRandomWildMonIndexByType(wildMon, type, numMon, monIndex);
 }
 
 static void ApplyFluteEncounterRateMod(u32 *encRate) {
@@ -1199,14 +1166,7 @@ void HoneyWildEncounter(void) {
 
 u8 ChooseHiddenMonIndex(void) {
 #ifdef ENCOUNTER_CHANCE_HIDDEN_MONS_TOTAL
-    u8 rand = Random() % ENCOUNTER_CHANCE_HIDDEN_MONS_TOTAL;
-
-    if (rand < ENCOUNTER_CHANCE_HIDDEN_MONS_SLOT_0)
-        return 0;
-    else if (rand >= ENCOUNTER_CHANCE_HIDDEN_MONS_SLOT_0 && rand < ENCOUNTER_CHANCE_HIDDEN_MONS_SLOT_1)
-        return 1;
-    else
-        return 2;
+    return ChooseEncounterSlot(sEncounterChances_HIDDEN_MONS, HIDDEN_WILD_COUNT, ENCOUNTER_CHANCE_HIDDEN_MONS_TOTAL);
 #else
     return 0xFF;
 #endif

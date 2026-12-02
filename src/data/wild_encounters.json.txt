@@ -9,6 +9,8 @@
 #define ENCOUNTER_CHANCE_{{ upper(wild_encounter_field.type) }}_SLOT_{{ loop.index }} {{ encounter_rate }} {% else %}#define ENCOUNTER_CHANCE_{{ upper(wild_encounter_field.type) }}_SLOT_{{ loop.index }} ENCOUNTER_CHANCE_{{ upper(wild_encounter_field.type) }}_SLOT_{{ subtract(loop.index, 1) }} + {{ encounter_rate }}{% endif %} {{ setVarInt(wild_encounter_field.type, loop.index) }}
 ## endfor
 #define ENCOUNTER_CHANCE_{{ upper(wild_encounter_field.type) }}_TOTAL (ENCOUNTER_CHANCE_{{ upper(wild_encounter_field.type) }}_SLOT_{{ getVar(wild_encounter_field.type) }})
+#define ENCOUNTER_SLOTS_{{ upper(wild_encounter_field.type) }} {{ length(wild_encounter_field.encounter_rates) }}
+static const u16 sEncounterChances_{{ upper(wild_encounter_field.type) }}[] __attribute__((unused)) = { {% for encounter_rate in wild_encounter_field.encounter_rates %}ENCOUNTER_CHANCE_{{ upper(wild_encounter_field.type) }}_SLOT_{{ loop.index }}, {% endfor %}};
 {% else %}
 ## for field_subgroup_key, field_subgroup_subarray in wild_encounter_field.groups
 ## for field_subgroup_index in field_subgroup_subarray
@@ -16,7 +18,10 @@
 #define ENCOUNTER_CHANCE_{{ upper(wild_encounter_field.type) }}_{{ upper(field_subgroup_key) }}_SLOT_{{ field_subgroup_index }} {{ at(wild_encounter_field.encounter_rates, field_subgroup_index) }} {% else %}#define ENCOUNTER_CHANCE_{{ upper(wild_encounter_field.type) }}_{{ upper(field_subgroup_key) }}_SLOT_{{ field_subgroup_index }} ENCOUNTER_CHANCE_{{ upper(wild_encounter_field.type) }}_{{ upper(field_subgroup_key) }}_SLOT_{{ getVar("previous_slot") }} + {{ at(wild_encounter_field.encounter_rates, field_subgroup_index) }}{% endif %}{{ setVarInt(concat(wild_encounter_field.type, field_subgroup_key), field_subgroup_index) }}{{ setVarInt("previous_slot", field_subgroup_index) }}
 ## endfor
 #define ENCOUNTER_CHANCE_{{ upper(wild_encounter_field.type) }}_{{ upper(field_subgroup_key) }}_TOTAL (ENCOUNTER_CHANCE_{{ upper(wild_encounter_field.type) }}_{{ upper(field_subgroup_key) }}_SLOT_{{ getVar(concat(wild_encounter_field.type, field_subgroup_key)) }})
+static const u8 sEncounterSlots_{{ upper(wild_encounter_field.type) }}_{{ upper(field_subgroup_key) }}[] __attribute__((unused)) = { {% for field_subgroup_index in field_subgroup_subarray %}{{ field_subgroup_index }}, {% endfor %}};
+static const u16 sEncounterChances_{{ upper(wild_encounter_field.type) }}_{{ upper(field_subgroup_key) }}[] __attribute__((unused)) = { {% for field_subgroup_index in field_subgroup_subarray %}ENCOUNTER_CHANCE_{{ upper(wild_encounter_field.type) }}_{{ upper(field_subgroup_key) }}_SLOT_{{ field_subgroup_index }}, {% endfor %}};
 ## endfor
+#define ENCOUNTER_SLOTS_{{ upper(wild_encounter_field.type) }} {{ length(wild_encounter_field.encounter_rates) }}
 {% endif %}
 ## endfor
 {% endif %}
@@ -33,6 +38,7 @@ const struct WildPokemon {{ encounter.base_label }}_LandMons[] =
 };
 
 const struct WildPokemonInfo {{ encounter.base_label }}_LandMonsInfo = { {{encounter.land_mons.encounter_rate}}, {{ encounter.base_label }}_LandMons };
+STATIC_ASSERT(ARRAY_COUNT({{ encounter.base_label }}_LandMons) == LAND_WILD_COUNT, {{ encounter.base_label }}_LandMons_SlotCount)
 {% endif %}
 {% if existsIn(encounter, "water_mons") %}
 const struct WildPokemon {{ encounter.base_label }}_WaterMons[] =
@@ -43,6 +49,7 @@ const struct WildPokemon {{ encounter.base_label }}_WaterMons[] =
 };
 
 const struct WildPokemonInfo {{ encounter.base_label }}_WaterMonsInfo = { {{encounter.water_mons.encounter_rate}}, {{ encounter.base_label }}_WaterMons };
+STATIC_ASSERT(ARRAY_COUNT({{ encounter.base_label }}_WaterMons) == WATER_WILD_COUNT, {{ encounter.base_label }}_WaterMons_SlotCount)
 {% endif %}
 {% if existsIn(encounter, "rock_smash_mons") %}
 const struct WildPokemon {{ encounter.base_label }}_RockSmashMons[] =
@@ -53,6 +60,7 @@ const struct WildPokemon {{ encounter.base_label }}_RockSmashMons[] =
 };
 
 const struct WildPokemonInfo {{ encounter.base_label }}_RockSmashMonsInfo = { {{encounter.rock_smash_mons.encounter_rate}}, {{ encounter.base_label }}_RockSmashMons };
+STATIC_ASSERT(ARRAY_COUNT({{ encounter.base_label }}_RockSmashMons) == ROCK_WILD_COUNT, {{ encounter.base_label }}_RockSmashMons_SlotCount)
 {% endif %}
 {% if existsIn(encounter, "fishing_mons") %}
 const struct WildPokemon {{ encounter.base_label }}_FishingMons[] =
@@ -63,6 +71,7 @@ const struct WildPokemon {{ encounter.base_label }}_FishingMons[] =
 };
 
 const struct WildPokemonInfo {{ encounter.base_label }}_FishingMonsInfo = { {{encounter.fishing_mons.encounter_rate}}, {{ encounter.base_label }}_FishingMons };
+STATIC_ASSERT(ARRAY_COUNT({{ encounter.base_label }}_FishingMons) == FISH_WILD_COUNT, {{ encounter.base_label }}_FishingMons_SlotCount)
 {% endif %}
 
 {% if existsIn(encounter, "honey_mons") %}
@@ -74,6 +83,7 @@ const struct WildPokemon {{ encounter.base_label }}_HoneyMons[] =
 };
 
 const struct WildPokemonInfo {{ encounter.base_label }}_HoneyMonsInfo = { {{encounter.honey_mons.encounter_rate}}, {{ encounter.base_label }}_HoneyMons };
+STATIC_ASSERT(ARRAY_COUNT({{ encounter.base_label }}_HoneyMons) == HONEY_WILD_COUNT, {{ encounter.base_label }}_HoneyMons_SlotCount)
 {% endif %}
 
 {% if existsIn(encounter, "hidden_mons") %}
@@ -85,6 +95,7 @@ const struct WildPokemon {{ encounter.base_label }}_HiddenMons[] =
 };
 
 const struct WildPokemonInfo {{ encounter.base_label }}_HiddenMonsInfo = { {{encounter.hidden_mons.encounter_rate}}, {{ encounter.base_label }}_HiddenMons };
+STATIC_ASSERT(ARRAY_COUNT({{ encounter.base_label }}_HiddenMons) == HIDDEN_WILD_COUNT, {{ encounter.base_label }}_HiddenMons_SlotCount)
 {% endif %}
 
 ## endfor
