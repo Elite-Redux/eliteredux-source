@@ -4359,7 +4359,7 @@ constexpr Ability Impl<ABILITY_SCARE> = {
 template <>
 constexpr Ability Impl<ABILITY_MAJESTIC_MOTH> = {
     .onEntry = +[](ON_ENTRY) -> int {
-        CHECK(ChangeStatBuffs(battler, 1, GetHighestStatId(battler, TRUE), MOVE_EFFECT_AFFECTS_USER, NULL))
+        CHECK(ChangeStatBuffs(battler, 1, GetHighestDefendingStatId(battler, TRUE), MOVE_EFFECT_AFFECTS_USER, NULL))
 
         BattleScriptPushCursorAndCallback(BattleScript_AttackerAbilityStatRaiseEnd3);
         return TRUE;
