@@ -4359,7 +4359,7 @@ constexpr Ability Impl<ABILITY_SCARE> = {
 template <>
 constexpr Ability Impl<ABILITY_MAJESTIC_MOTH> = {
     .onEntry = +[](ON_ENTRY) -> int {
-        CHECK(ChangeStatBuffs(battler, 1, GetHighestStatId(battler, TRUE), MOVE_EFFECT_AFFECTS_USER, NULL))
+        CHECK(ChangeStatBuffs(battler, 1, GetHighestDefendingStatId(battler, TRUE), MOVE_EFFECT_AFFECTS_USER, NULL))
 
         BattleScriptPushCursorAndCallback(BattleScript_AttackerAbilityStatRaiseEnd3);
         return TRUE;
@@ -13443,6 +13443,18 @@ constexpr Ability Impl<ABILITY_PROJECTAIL> = {
         CHECK(flag == MOVE_FLAG_KEEN_EDGE)
         return gBattleMoves[move].flags & FLAG_MEGA_LAUNCHER_BOOST;
     },
+};
+
+template <>
+constexpr Ability Impl<ABILITY_CURSED_DOLL> = {
+    .onDefensiveMultiplier =
+        +[](ON_DEFENSIVE_MULTIPLIER) {
+            Impl<ABILITY_BAD_OMEN>.onDefensiveMultiplier(DELEGATE_DEFENSIVE_MULTIPLIER);
+            Impl<ABILITY_FEARLESS>.onDefensiveMultiplier(DELEGATE_DEFENSIVE_MULTIPLIER);
+        },
+    .onStatusImmune = Impl<ABILITY_FEARLESS>.onStatusImmune,
+    .onBlockStatDrops = Impl<ABILITY_FEARLESS>.onBlockStatDrops,
+        .breakable = TRUE,
 };
 
 #define FOR_EACH_ABILITY_FUNCTION(abilityId) \

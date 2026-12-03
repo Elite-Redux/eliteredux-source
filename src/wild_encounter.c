@@ -313,36 +313,36 @@ enum {
 #define WILD_CHECK_REPEL 0x1
 #define WILD_CHECK_KEEN_EYE 0x2
 
-u16 MaybeFindSpecialMon(u8 area) {
+//u16 MaybeFindSpecialMon(u8 area) {
     //if (Random() % 2048 == 0) return SPECIES_MEW;
-    if (Random() % 512 > 0) return FALSE;
+//    if (Random() % 512 > 0) return FALSE;
 
-    switch (area) {
-        case WILD_AREA_ROCKS:
-            if (Random() % 10 == 0) return SPECIES_REGIGIGAS;
-            switch (Random() % 5) {
-                case 0:
-                    return SPECIES_REGICE;
-                case 1:
-                    return SPECIES_REGIDRAGO;
-                case 2:
-                    return SPECIES_REGIELEKI;
-                case 3:
-                    return SPECIES_REGIROCK;
-                case 4:
-                    return SPECIES_REGISTEEL;
-            }
-            break;
-        case WILD_AREA_BERRY:
-            return SPECIES_VICTINI;
-        case WILD_AREA_HONEY:
-            return (Random() % 2) ? SPECIES_SHAYMIN : SPECIES_CELEBI;
-        case WILD_AREA_FISHING:
-            return (Random() % 2) ? SPECIES_PHIONE : SPECIES_MANAPHY;
-    }
+//    switch (area) {
+//        case WILD_AREA_ROCKS:
+//            if (Random() % 10 == 0) return SPECIES_REGIGIGAS;
+//            switch (Random() % 5) {
+ //               case 0:
+  //                  return SPECIES_REGICE;
+//                case 1:
+//                    return SPECIES_REGIDRAGO;
+ //               case 2:
+ //                   return SPECIES_REGIELEKI;
+  //              case 3:
+   //                 return SPECIES_REGIROCK;
+   //             case 4:
+            //        return SPECIES_REGISTEEL;
+ //           }
+          //  break;
+        //case WILD_AREA_BERRY:
+         //   return SPECIES_VICTINI;
+       // case WILD_AREA_HONEY:
+          //  return (Random() % 2) ? SPECIES_SHAYMIN : SPECIES_CELEBI;
+      //  case WILD_AREA_FISHING:
+        //    return (Random() % 2) ? SPECIES_PHIONE : SPECIES_MANAPHY;
+ //   }
 
-    return FALSE;
-}
+//    return FALSE;
+//}
 
 bool8 TryGenerateWildMon(const struct WildPokemonInfo *wildMonInfo, u8 area, u8 flags) {
     u8 wildMonIndex = 0;
