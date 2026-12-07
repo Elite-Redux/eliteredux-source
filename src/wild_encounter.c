@@ -388,8 +388,7 @@ bool8 TryGenerateWildMon(const struct WildPokemonInfo *wildMonInfo, u8 area, u8 
     if (gMapHeader.mapLayoutId != LAYOUT_BATTLE_FRONTIER_BATTLE_PIKE_ROOM_WILD_MONS && flags & WILD_CHECK_KEEN_EYE && !IsAbilityAllowingEncounter(level))
         return FALSE;
 
-    species = MaybeFindSpecialMon(area);
-    if (!species) species = wildMonInfo->wildPokemon[wildMonIndex].species;
+    species = wildMonInfo->wildPokemon[wildMonIndex].species;
 
     switch (species) {
         case SPECIES_MINIOR:
@@ -638,9 +637,7 @@ bool8 TryGenerateWildMon(const struct WildPokemonInfo *wildMonInfo, u8 area, u8 
 
 static u16 GenerateFishingWildMon(const struct WildPokemonInfo *wildMonInfo, u8 rod) {
     u8 level = ChooseWildMonLevel();
-    SpeciesEnum species = MaybeFindSpecialMon(WILD_AREA_FISHING);
-
-    if (!species) species = wildMonInfo->wildPokemon[ChooseWildMonIndex_Fishing(rod)].species;
+    SpeciesEnum species = wildMonInfo->wildPokemon[ChooseWildMonIndex_Fishing(rod)].species;
 
     CreateWildMon(species, level, TRUE);
     return species;
