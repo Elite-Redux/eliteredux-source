@@ -1954,7 +1954,7 @@ constexpr Ability Impl<ABILITY_CURSED_BODY> = {
 template <>
 constexpr Ability Impl<ABILITY_HEALER> = {
     .onEndTurn = +[](ON_END_TURN) -> int {
-        CHECK(Random() % 100 < 30)
+        CHECK(Random() % 100 < 50)
 
         if (IsBattlerAlive(BATTLE_PARTNER(battler)) && gBattleMons[BATTLE_PARTNER(battler)].status1 & STATUS1_ANY) {
             gEffectBattler = battler;
