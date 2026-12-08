@@ -313,6 +313,12 @@ enum {
 #define WILD_CHECK_REPEL 0x1
 #define WILD_CHECK_KEEN_EYE 0x2
 
+// The rare special wild encounters (Regis, Victini, Shaymin/Celebi, Phione/Manaphy) are turned off
+// (Mask, 2026-12-02): no special Pokemon ever replaces the area's own. The old chances are kept below.
+static u16 MaybeFindSpecialMon(u8 area) {
+    return SPECIES_NONE;
+}
+
 //u16 MaybeFindSpecialMon(u8 area) {
     //if (Random() % 2048 == 0) return SPECIES_MEW;
 //    if (Random() % 512 > 0) return FALSE;
