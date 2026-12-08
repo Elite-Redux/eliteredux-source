@@ -13440,8 +13440,12 @@ template <>
 constexpr Ability Impl<ABILITY_PROJECTAIL> = {
     .onOffensiveMultiplier = Impl<ABILITY_MEGA_LAUNCHER>.onOffensiveMultiplier,
     .onModifyMoveFlags = +[](ON_MODIFY_MOVE_FLAGS) -> int {
-        CHECK(flag == MOVE_FLAG_KEEN_EDGE)
-        return gBattleMoves[move].flags & FLAG_MEGA_LAUNCHER_BOOST;
+        switch (flag) {
+            case MOVE_FLAG_KEEN_EDGE:
+                return gBattleMoves[move].flags & FLAG_MEGA_LAUNCHER_BOOST;
+            default: 
+                return FALSE;
+        }
     },
 };
 
