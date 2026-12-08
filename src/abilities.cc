@@ -11978,7 +11978,7 @@ constexpr Ability Impl<ABILITY_CHESTNUT_AXE> = {
 
 template <>
 constexpr Ability Impl<ABILITY_WRESTLE_SHOWMAN> = {.onAttacker = +[](ON_ATTACKER) -> int {
-    CHECK(move == MOVE_FLYING_PRESS)
+    CHECK(move == MOVE_FLYING_PRESS || move == MOVE_SKY_ATTACK)
     CHECK(ShouldApplyOnHitEffect(target))
     CHECK(IsBattlerAlive(target))
     CHECK(!IsAbilityStatusProtected(target, CHECK_RESTRICTING))
