@@ -7134,6 +7134,9 @@ u32 CalcMoveBasePowerAfterModifiers(MoveEnum move, u8 fixedPower, u8 battlerAtk,
         case HOLD_EFFECT_TYPE_POWER:
             if (moveType == ItemId_GetSecondaryId(gBattleMons[battlerAtk].item)) MulModifier(&modifier, holdEffectModifier);
             break;
+        case HOLD_EFFECT_TRINITY_EMBLEM:
+            if (moveType == TYPE_FIRE || moveType == TYPE_ELECTRIC || moveType == TYPE_WATER) MulModifier(&modifier, holdEffectModifier);
+            break;
     }
 
     // move effect
