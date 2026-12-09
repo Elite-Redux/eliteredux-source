@@ -13113,12 +13113,8 @@ constexpr Ability Impl<ABILITY_RIPPLING_PUNCH> = {
         return AbilityStatusEffect(MOVE_EFFECT_ATK_MINUS_1);
     },
     .onModifyMoveFlags = +[](ON_MODIFY_MOVE_FLAGS) -> int {
-        switch (flag) {
-            case MOVE_FLAG_IRON_FIST:
-                return gBattleMoves[move].flags & FLAG_SOUND_BOOST;
-            default: 
-                return FALSE;
-        }
+        CHECK(flag == MOVE_FLAG_SOUND)
+        return gBattleMoves[move].flags & FLAG_IRON_FIST_BOOST;
     },
 };
 
