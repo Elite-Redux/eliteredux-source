@@ -11897,12 +11897,12 @@ constexpr Ability Impl<ABILITY_MUCUS_MEMBRANE> = {
 
 template <>
 constexpr Ability Impl<ABILITY_VOLTRON> = {
-    .onEntry = Impl<ABILITY_METALLIC>.onEntry,
+    .onParentalBond = Impl<ABILITY_MULTI_HEADED>.onParentalBond,
     .onDefensiveMultiplier = Impl<ABILITY_BATTLE_ARMOR>.onDefensiveMultiplier,
     .onCrit = Impl<ABILITY_BATTLE_ARMOR>.onCrit,
     .onCritFor = Impl<ABILITY_BATTLE_ARMOR>.onCritFor,
     .breakable = TRUE,
-    .addsType = TYPE_STEEL,
+    .resistsFortKnox = TRUE,
 };
 
 template <>
