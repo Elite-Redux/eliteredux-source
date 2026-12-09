@@ -158,7 +158,7 @@ int CalculateCompoundOdds(int probability, struct MoveState* moveState) {
 }
 
 int AlwaysCancelled(int battlerAtk, int move, struct MoveContainer* moveContainer) {
-    if (gVolatileStructs[battlerAtk].throatChopTimer && gBattleMoves[move].flags & FLAG_SOUND) return TRUE;
+    if (gVolatileStructs[battlerAtk].throatChopTimer && IsSoundMove(battlerAtk, move)) return TRUE;
 
     if (GetAbilityState(battlerAtk, ABILITY_TRUANT) && !IS_MOVE_STATUS(move)) return TRUE;
 

@@ -5086,9 +5086,13 @@ Type GetMonMoveType(MoveEnum move, struct Pokemon* mon, bool8 disableRandomizer)
             break;
     }
 
+    u32 moveFlags = 0;
+    bool8 moveFlagsComputed = FALSE;
     if (gAbilities[ability].onMoveType) {
         u8 unused;
-        int result = gAbilities[ability].onMoveType(ability, move, moveType, &unused);
+        moveFlags = GetMonEffectiveMoveFlags(mon, ability, disableRandomizer, move, moveType);
+        moveFlagsComputed = TRUE;
+        int result = gAbilities[ability].onMoveType(ability, move, moveType, &unused, moveFlags);
         if (result) return result - 1;
     }
 
@@ -5096,7 +5100,11 @@ Type GetMonMoveType(MoveEnum move, struct Pokemon* mon, bool8 disableRandomizer)
         Type unused;
         int innate = GetMonInnate(mon, i, disableRandomizer);
         FILTER(gAbilities[innate].onMoveType)
-        int result = gAbilities[innate].onMoveType(innate, move, moveType, &unused);
+        if (!moveFlagsComputed) {
+            moveFlags = GetMonEffectiveMoveFlags(mon, ability, disableRandomizer, move, moveType);
+            moveFlagsComputed = TRUE;
+        }
+        int result = gAbilities[innate].onMoveType(innate, move, moveType, &unused, moveFlags);
         if (result) return result - 1;
     }
 
@@ -5211,7 +5219,14 @@ static Type GetMoveTypeInternal(MoveEnum move, int battlerAtk, Type* ateBoost, T
     if ((gFieldStatuses & STATUS_FIELD_ION_DELUGE && moveType == TYPE_NORMAL) || gStatuses4[battlerAtk] & STATUS4_ELECTRIFIED) return TYPE_ELECTRIC;
     if (gStatuses4[battlerAtk] & STATUS4_PLASMA_FISTS && moveType == TYPE_NORMAL) return TYPE_ELECTRIC;
 
-    ON_ABILITY(battlerAtk, FALSE, gAbilities[ability].onMoveType, int newType = gAbilities[ability].onMoveType(ability, move, moveType, ateBoost);
+    u32 moveFlags = 0;
+    bool8 moveFlagsComputed = FALSE;
+    ON_ABILITY(battlerAtk, FALSE, gAbilities[ability].onMoveType,
+               if (!moveFlagsComputed) {
+                   moveFlags = GetEffectiveMoveFlags(battlerAtk, move, moveType);
+                   moveFlagsComputed = TRUE;
+               }
+               int newType = gAbilities[ability].onMoveType(ability, move, moveType, ateBoost, moveFlags);
                if (newType) return newType - 1;)
 
     *realType = -1;

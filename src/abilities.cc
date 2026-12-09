@@ -85,8 +85,8 @@ extern "C" {
 #define DELEGATE_STAB moveType
 #define ON_PRIORITY opt u8 battler, opt u8 target, opt MoveEnum move
 #define DELEGATE_PRIORITY battler, target, move
-#define ON_MOVE_TYPE opt AbilityEnum ability, opt MoveEnum move, opt Type moveType, opt u8 *ateBoost
-#define DELEGATE_MOVE_TYPE ability, move, moveType, ateBoost
+#define ON_MOVE_TYPE opt AbilityEnum ability, opt MoveEnum move, opt Type moveType, opt u8 *ateBoost, opt u32 moveFlags
+#define DELEGATE_MOVE_TYPE ability, move, moveType, ateBoost, moveFlags
 #define ON_EXIT opt AbilityEnum ability, opt u8 battler, opt int switchingBattler
 #define DELEGATE_EXIT ability, battler, switchingBattler
 #define ON_CRIT opt u8 battler, opt u8 target, opt MoveEnum move, opt u16 typeEffectiveness
@@ -328,39 +328,62 @@ static void RuinEffect(int ruinStat, u8 battler, int statId, u32* stat, NonStack
     *flags = *flags | NON_STACKING_RUIN;
 }
 
-int DoesMoveMatchFlag(ON_MODIFY_MOVE_FLAGS) {
+static constexpr u32 MoveFlagToBit(MoveFlag flag) {
     switch (flag) {
         case MOVE_FLAG_DANCE:
-            if (gBattleMoves[move].flags & FLAG_DANCE) return TRUE;
-            break;
+            return FLAG_DANCE;
         case MOVE_FLAG_KICK:
-            if (gBattleMoves[move].flags & FLAG_STRIKER_BOOST) return TRUE;
-            break;
+            return FLAG_STRIKER_BOOST;
         case MOVE_FLAG_MEGA_LAUNCHER:
-            if (gBattleMoves[move].flags & FLAG_MEGA_LAUNCHER_BOOST) return TRUE;
-            break;
+            return FLAG_MEGA_LAUNCHER_BOOST;
         case MOVE_FLAG_PUNCH:
-            if (gBattleMoves[move].flags & FLAG_IRON_FIST_BOOST) return TRUE;
-            break;
+            return FLAG_IRON_FIST_BOOST;
         case MOVE_FLAG_SOUND:
-            if (gBattleMoves[move].flags & FLAG_SOUND) return TRUE;
-            break;
+            return FLAG_SOUND;
         case MOVE_FLAG_KEEN_EDGE:
-            if (gBattleMoves[move].flags & FLAG_KEEN_EDGE_BOOST) return TRUE;
-            break;
+            return FLAG_KEEN_EDGE_BOOST;
         case MOVE_FLAG_BONE:
-            if (gBattleMoves[move].flags & FLAG_BONE_BASED) return TRUE;
-            break;
-
+            return FLAG_BONE_BASED;
         default:
-            return FALSE;
-            break;
+            return 0;
     }
+}
 
-    return BattlerHasAbility(battler, FALSE, [&](int ability) -> int {
-        CHECK(gAbilities[ability].onModifyMoveFlags)
-        return (gAbilities[ability].onModifyMoveFlags(DELEGATE_MODIFY_MOVE_FLAGS));
+template <typename AbilityGetter>
+static inline u32 BuildEffectiveMoveFlags(u8 battler, MoveEnum move, Type moveType, int abilityCount, AbilityGetter getAbility) {
+    u32 flags = gBattleMoves[move].flags;
+    for (int f = MOVE_FLAG_PUNCH; f <= MOVE_FLAG_BONE; f++) {
+        MoveFlag flag = static_cast<MoveFlag>(f);
+        u32 bit = MoveFlagToBit(flag);
+        if (flags & bit) continue;
+        for (int i = 0; i < abilityCount; i++) {
+            AbilityEnum ability = getAbility(i);
+            if (gAbilities[ability].onModifyMoveFlags &&
+                gAbilities[ability].onModifyMoveFlags(battler, move, moveType, flag)) {
+                flags |= bit;
+                break;
+            }
+        }
+    }
+    return flags;
+}
+
+u32 GetEffectiveMoveFlags(u8 battler, MoveEnum move, Type moveType) {
+    return BuildEffectiveMoveFlags(battler, move, moveType, GetNumPossibleAbilitiesForBattler(),
+                                   [battler](int i) { return GetAbilityAtIndex(battler, i, FALSE); });
+}
+
+u32 GetMonEffectiveMoveFlags(struct Pokemon* mon, AbilityEnum ability, bool8 disableRandomizer, MoveEnum move, Type moveType) {
+    return BuildEffectiveMoveFlags(0, move, moveType, 1 + NUM_INNATE_PER_SPECIES, [&](int i) {
+        return i == 0 ? ability : GetMonInnate(mon, i - 1, disableRandomizer);
     });
+}
+
+int DoesMoveMatchFlag(ON_MODIFY_MOVE_FLAGS) {
+    u32 bit = MoveFlagToBit(flag);
+    if (!bit) return FALSE;
+    if (gBattleMoves[move].flags & bit) return TRUE;
+    return (GetEffectiveMoveFlags(battler, move, moveType) & bit) != 0;
 }
 
 static int UseTurnAttackAsPursuit(ON_PREEMPT_ACTION) {
@@ -2848,7 +2871,7 @@ constexpr Ability Impl<ABILITY_LIQUID_VOICE> = {
         },
     .onMoveType = +[](ON_MOVE_TYPE) -> int {
         CHECK(moveType == TYPE_NORMAL)
-        CHECK(gBattleMoves[move].flags & FLAG_SOUND)
+        CHECK(moveFlags & FLAG_SOUND)
         return TYPE_WATER + 1;
     },
 };
@@ -3766,7 +3789,7 @@ constexpr Ability Impl<ABILITY_SAND_SONG> = {
     .onOffensiveMultiplier = Impl<ABILITY_LIQUID_VOICE>.onOffensiveMultiplier,
     .onMoveType = +[](ON_MOVE_TYPE) -> int {
         CHECK(moveType == TYPE_NORMAL)
-        CHECK(gBattleMoves[move].flags & FLAG_SOUND);
+        CHECK(moveFlags & FLAG_SOUND)
         return TYPE_GROUND + 1;
     },
 };
@@ -7047,7 +7070,7 @@ constexpr Ability Impl<ABILITY_BANSHEE> = {
     .onOffensiveMultiplier = Impl<ABILITY_LIQUID_VOICE>.onOffensiveMultiplier,
     .onMoveType = +[](ON_MOVE_TYPE) -> int {
         CHECK(moveType == TYPE_NORMAL)
-        CHECK(gBattleMoves[move].flags & FLAG_SOUND);
+        CHECK(moveFlags & FLAG_SOUND)
         return TYPE_GHOST + 1;
     },
 };
@@ -8058,7 +8081,7 @@ constexpr Ability Impl<ABILITY_SNOW_SONG> = {
     .onOffensiveMultiplier = Impl<ABILITY_LIQUID_VOICE>.onOffensiveMultiplier,
     .onMoveType = +[](ON_MOVE_TYPE) -> int {
         CHECK(moveType == TYPE_NORMAL)
-        CHECK(gBattleMoves[move].flags & FLAG_SOUND);
+        CHECK(moveFlags & FLAG_SOUND)
         return TYPE_ICE + 1;
     },
 };
@@ -8407,7 +8430,7 @@ constexpr Ability Impl<ABILITY_POWER_METAL> = {
     .onOffensiveMultiplier = Impl<ABILITY_LIQUID_VOICE>.onOffensiveMultiplier,
     .onMoveType = +[](ON_MOVE_TYPE) -> int {
         CHECK(moveType == TYPE_NORMAL)
-        CHECK(gBattleMoves[move].flags & FLAG_SOUND);
+        CHECK(moveFlags & FLAG_SOUND)
         return TYPE_STEEL + 1;
     },
 };
@@ -13106,7 +13129,7 @@ template <>
 constexpr Ability Impl<ABILITY_RIPPLING_PUNCH> = {
     .onAttacker = +[](ON_ATTACKER) -> int {
         CHECK(ShouldApplyOnHitEffect(target))
-        CHECK(gBattleMoves[move].flags & FLAG_SOUND)
+        CHECK(IsSoundMove(battler, move))
         CHECK(Random() % 2)
         CHECK(StatLowerableOrMirrorArmor(target, STAT_ATK))
 
@@ -13440,13 +13463,10 @@ template <>
 constexpr Ability Impl<ABILITY_PROJECTAIL> = {
     .onOffensiveMultiplier = Impl<ABILITY_MEGA_LAUNCHER>.onOffensiveMultiplier,
     .onModifyMoveFlags = +[](ON_MODIFY_MOVE_FLAGS) -> int {
-        switch (flag) {
-            case MOVE_FLAG_KEEN_EDGE:
-                return gBattleMoves[move].flags & FLAG_MEGA_LAUNCHER_BOOST;
-            default: 
-                return FALSE;
-        }
+        CHECK(flag == MOVE_FLAG_MEGA_LAUNCHER)
+        return gBattleMoves[move].flags & FLAG_KEEN_EDGE_BOOST;
     },
+    .megaLauncherBoost = TRUE,
 };
 
 template <>

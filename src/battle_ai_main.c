@@ -566,7 +566,7 @@ static s16 AI_CheckBadMove(u8 battlerAtk, u8 battlerDef, u16 move, s16 score) {
         }
 
         // Bone Zone
-        if (TestMoveFlags(move, FLAG_BONE_BASED) && BattlerHasAbility(battlerDef, ABILITY_BONE_ZONE, TRUE)) {
+        if (DoesMoveMatchFlag(battlerAtk, move, moveType, MOVE_FLAG_BONE) && BattlerHasAbility(battlerAtk, ABILITY_BONE_ZONE, TRUE)) {
             score += 2;
         }
 
@@ -775,7 +775,7 @@ static s16 AI_CheckBadMove(u8 battlerAtk, u8 battlerDef, u16 move, s16 score) {
     // the following checks apply to any target (including user)
 
     // throat chop check
-    if (gVolatileStructs[battlerAtk].throatChopTimer && TestMoveFlags(move, FLAG_SOUND)) return 0;  // Can't even select move at all
+    if (gVolatileStructs[battlerAtk].throatChopTimer && IsSoundMove(battlerAtk, move)) return 0;  // Can't even select move at all
     // heal block check
     if (IsHealBlockPreventingMove(battlerAtk, move)) return 0;  // Can't even select heal blocked move
     // primal weather check
@@ -1602,7 +1602,7 @@ static s16 AI_CheckBadMove(u8 battlerAtk, u8 battlerDef, u16 move, s16 score) {
             // TODO
             break;
         case EFFECT_HEAL_BELL:
-            if (!AnyPartyMemberStatused(battlerAtk, TestMoveFlags(move, FLAG_SOUND)) ||
+            if (!AnyPartyMemberStatused(battlerAtk, IsSoundMove(battlerAtk, move)) ||
                 PartnerHasSameMoveEffectWithoutTarget(BATTLE_PARTNER(battlerAtk), move, AI_DATA->partnerMove))
                 score -= 10;
             break;
@@ -3822,7 +3822,7 @@ static s16 AI_CheckViability(u8 battlerAtk, u8 battlerDef, u16 move, s16 score) 
                 score++;
             break;
         case EFFECT_THROAT_CHOP:
-            if (predictedMove != MOVE_NONE && TestMoveFlags(predictedMove, FLAG_SOUND) && GetWhoStrikesFirst(battlerAtk, battlerDef, TRUE) == 0)
+            if (predictedMove != MOVE_NONE && IsSoundMove(battlerDef, predictedMove) && GetWhoStrikesFirst(battlerAtk, battlerDef, TRUE) == 0)
                 score += 3;  // Ai goes first and predicts the target will use a sound move
             else if (TestMoveFlagsInMoveset(battlerDef, FLAG_SOUND))
                 score += 3;

@@ -1679,7 +1679,10 @@ bool32 TestMoveFlagsInMoveset(u8 battler, u32 flags) {
     u16* moves = GetMovesArray(battler);
 
     for (i = 0; i < MAX_MON_MOVES; i++) {
-        if (moves[i] != MOVE_NONE && moves[i] != 0xFFFF && TestMoveFlags(moves[i], flags)) return TRUE;
+        if (moves[i] != MOVE_NONE && moves[i] != 0xFFFF) {
+            if (TestMoveFlags(moves[i], flags)) return TRUE;
+            if ((flags & FLAG_SOUND) && IsSoundMove(battler, moves[i])) return TRUE;
+        }
     }
     return FALSE;
 }
@@ -2761,6 +2764,6 @@ void IncreaseBleedScore(u8 battlerAtk, u8 battlerDef, u16 move, s16* score) {
 }
 
 bool32 AI_MoveMakesContact(int battler, u32 holdEffect, u16 move) {
-    if (gBattleMoves[move].contact && BattlerHasAbility(battler, ABILITY_LONG_REACH, FALSE) && BattlerHasAbility(battler, ABILITY_PROJECTAIL, FALSE) && holdEffect != HOLD_EFFECT_PROTECTIVE_PADS) return TRUE;
+    if (gBattleMoves[move].contact && !BattlerHasAbility(battler, ABILITY_LONG_REACH, FALSE) && !BattlerHasAbility(battler, ABILITY_PROJECTAIL, FALSE) && holdEffect != HOLD_EFFECT_PROTECTIVE_PADS) return TRUE;
     return FALSE;
 }

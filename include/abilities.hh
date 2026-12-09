@@ -88,7 +88,7 @@ typedef void (*AbilityOnChooseOffensiveStat)(
 typedef void (*AbilityOnChooseDefensiveStat)(u8 battler, u8 target, MoveEnum move, int ignoreDefensiveStatBoosts, u8 battlerUnaware, u8* defStatToUse, u8 secondaryDefStatToUse[NUM_STATS]);
 typedef int (*AbilityOnStab)(Type moveType);
 typedef int (*AbilityOnPriority)(u8 battler, u8 target, MoveEnum move);
-typedef int (*AbilityOnMoveType)(AbilityEnum ability, MoveEnum move, Type moveType, u8* ateBoost);
+typedef int (*AbilityOnMoveType)(AbilityEnum ability, MoveEnum move, Type moveType, u8* ateBoost, u32 moveFlags);
 typedef int (*AbilityOnSwitchOut)(AbilityEnum ability, u8 battler, int switchingBattler);
 typedef int (*AbilityOnCrit)(u8 battler, u8 target, MoveEnum move, u16 typeEffectiveness);
 #define NEVER_CRIT -2
@@ -304,8 +304,11 @@ typedef struct Ability {
 
 extern const Ability gAbilities[ABILITIES_COUNT];
 
+struct Pokemon;
 int IsApplyOnFlagAppropriate(int contextBattler, int sourceBattler, AbilityApplyOn flag);
 int IsTargettedApplyOnFlagAppropriate(int contextBattler, int sourceBattler, u8 attacker, u8 target, AbilityApplyOnWithTarget flag);
+u32 GetEffectiveMoveFlags(u8 battler, MoveEnum move, Type moveType);
+u32 GetMonEffectiveMoveFlags(struct Pokemon* mon, AbilityEnum ability, bool8 disableRandomizer, MoveEnum move, Type moveType);
 int DoesMoveMatchFlag(u8 battler, MoveEnum move, Type type, MoveFlag flag);
 StatDropBlockType IsStatDropBlocked(u8 battler, int stat, int selfStatDrop);
 StatDropBlockType GetStatDropBlock(u8* battler, int stat, int selfStatDrop, AbilityEnum* ability, const u8** script);
