@@ -7643,9 +7643,9 @@ constexpr Ability Impl<ABILITY_VESSEL_OF_RUIN> = {
 
 template <>
 constexpr Ability Impl<ABILITY_BEADS_OF_RUIN> = {
-    .onStat = +[](ON_STAT) { RuinEffect(STAT_DEF, battler, statId, stat, flags); },
+    .onStat = +[](ON_STAT) { RuinEffect(STAT_SPDEF, battler, statId, stat, flags); },
     .onStatFor = APPLY_ON_OTHER,
-    .ruinStat = STAT_DEF,
+    .ruinStat = STAT_SPDEF,
 };
 
 template <>
